@@ -8,7 +8,7 @@ import { hasCaseStudy } from '@/lib/case-studies'
 import { projects, type Project } from '@/lib/projects'
 import { siteHost, siteUrl } from '@/lib/site'
 import type { ChangeEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent, PointerEvent, ReactNode } from 'react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AnimatePresence,
@@ -24,6 +24,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   BatteryFull,
+  Camera,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -35,6 +36,7 @@ import {
   Database,
   Download,
   FileText,
+  Flashlight,
   GitBranch,
   Github,
   Globe,
@@ -43,6 +45,8 @@ import {
   LayoutGrid,
   Layers3,
   Linkedin,
+  Lock,
+  LockOpen,
   Mail,
   MapPin,
   MessageCircle,
@@ -1300,6 +1304,190 @@ function NotificationCenter({
   )
 }
 
+// Set once the visitor has unlocked the hero phone, so return visits go straight to the home screen.
+const phoneUnlockedKey = 'phone-unlocked'
+
+// Runs while the HTML is parsed, before first paint: hides the lock screen for returning visitors and
+// reduced-motion users so it never flashes. On the client it renders as text/plain and is ignored.
+const skipLockScript = `{var l=document.getElementById('phone-lock');try{if(l&&(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('${phoneUnlockedKey}')))l.hidden=true}catch(e){}}`
+
+function InlineScript({ html }: { html: string }) {
+  return (
+    <script
+      type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
+}
+
+type LockPhase = 'locked' | 'scanning' | 'unlocked'
+
+// Face ID: brackets pulse while "scanning", then the face turns into a check mark.
+function FaceIdGlyph({ phase }: { phase: LockPhase }) {
+  const reduce = useReducedMotion()
+  const scanning = phase === 'scanning'
+  const done = phase === 'unlocked'
+
+  return (
+    <motion.svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-9 w-9"
+      animate={scanning && !reduce ? { scale: [1, 0.86, 1] } : { scale: 1 }}
+      transition={scanning && !reduce ? { duration: 0.7, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
+    >
+      <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
+      <motion.g
+        initial={false}
+        animate={{ opacity: done ? 0 : 1, scale: done ? 0.6 : 1 }}
+        transition={{ duration: reduce ? 0 : 0.18 }}
+        style={{ transformOrigin: '12px 12px' }}
+      >
+        <path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9 16c1.5 1.2 4.5 1.2 6 0" />
+      </motion.g>
+      <motion.path
+        d="M7.5 12.5l3 3 6-6.5"
+        initial={false}
+        animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
+        transition={{ duration: reduce ? 0 : 0.3, delay: reduce ? 0 : 0.1 }}
+        strokeWidth={2}
+      />
+    </motion.svg>
+  )
+}
+
+// First visit: the hero phone starts on a lock screen. Face ID "scans" and it unlocks by itself after
+// about two seconds — or straight away on a tap or a swipe up. Decorative for assistive tech: focusing
+// anything inside the phone unlocks it (see HeroPhone).
+function LockScreen({
+  phase,
+  clock,
+  activity,
+  onUnlock,
+}: {
+  phase: LockPhase
+  clock: string
+  activity: GitHubActivity[]
+  onUnlock: (method: string) => void
+}) {
+  const reduce = useReducedMotion()
+  // The date and "2h ago" labels depend on the current time, so they're filled in after mount.
+  const [now, setNow] = useState<{ date: string; at: number } | null>(null)
+
+  useEffect(() => {
+    setNow({
+      date: new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+      }).format(new Date()),
+      at: Date.now(),
+    })
+  }, [])
+
+  const latest = activity[0]
+  const latestProject = latest ? activityProject(latest) : undefined
+  const card =
+    'flex items-start gap-2 rounded-[1rem] bg-white/70 p-2 text-[#101114] shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-md'
+
+  return (
+    <motion.div
+      id="phone-lock"
+      aria-hidden
+      suppressHydrationWarning
+      onClick={() => onUnlock('tap')}
+      exit={reduce ? { opacity: 0 } : { y: '-100%' }}
+      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 32 }}
+      drag={reduce ? false : 'y'}
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0.7, bottom: 0 }}
+      onDragEnd={(_, info) => {
+        if (info.offset.y < -40 || info.velocity.y < -300) onUnlock('swipe')
+      }}
+      style={{ touchAction: 'none' }}
+      className="phone-wallpaper absolute inset-0 z-[15] flex cursor-pointer select-none flex-col text-white"
+    >
+      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
+
+      <div className="relative flex flex-1 flex-col px-3 pb-9 pt-11">
+        <div className="flex justify-center">
+          {phase === 'unlocked' ? <LockOpen size={15} strokeWidth={2.4} /> : <Lock size={15} strokeWidth={2.4} />}
+        </div>
+        <p className="mt-1.5 h-4 text-center text-[0.75rem] font-medium text-white/85">{now?.date}</p>
+        <p className="text-center text-[4rem] font-semibold leading-none tracking-[-0.04em] tabular-nums [text-shadow:0_2px_12px_rgba(0,0,0,0.15)]">
+          {clock}
+        </p>
+
+        <div className="mt-auto space-y-1.5">
+          {latest ? (
+            <div className={card}>
+              {latestProject ? (
+                <AppIcon project={latestProject} className="h-7 w-7 shrink-0 rounded-[0.5rem]" />
+              ) : (
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.5rem] bg-[#101114] text-white">
+                  <Github size={14} />
+                </span>
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 text-[0.55rem] font-medium uppercase tracking-[0.06em] text-black/45">
+                  GitHub
+                  <span className="normal-case tracking-normal">{now ? timeAgo(latest.createdAt) : ''}</span>
+                </span>
+                <span className="block truncate text-[0.66rem] font-semibold">
+                  {latest.action} {latestProject?.name ?? latest.repo}
+                </span>
+              </span>
+            </div>
+          ) : null}
+          <div className={card}>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.5rem] bg-gradient-to-b from-[#6ee27f] to-[#27b847] text-white">
+              <MessageCircle size={15} fill="currentColor" strokeWidth={1.5} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between gap-2 text-[0.55rem] font-medium uppercase tracking-[0.06em] text-black/45">
+                Messages<span className="normal-case tracking-normal">now</span>
+              </span>
+              <span className="block truncate text-[0.66rem] font-semibold">Raj Javiya</span>
+              <span className="block truncate text-[0.62rem] text-black/65">Hey 👋 Unlock to see my apps.</span>
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-end justify-between px-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 backdrop-blur-md">
+            <Flashlight size={15} />
+          </span>
+          <span className="flex flex-col items-center gap-1">
+            <AnimatePresence>
+              {phase === 'locked' ? null : (
+                <motion.span
+                  initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 24 }}
+                >
+                  <FaceIdGlyph phase={phase} />
+                </motion.span>
+              )}
+            </AnimatePresence>
+            <span className="text-[0.62rem] font-medium text-white/85">
+              {phase === 'unlocked' ? 'Unlocked' : 'Swipe up to open'}
+            </span>
+          </span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 backdrop-blur-md">
+            <Camera size={15} />
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
 // Anything the hero phone can open: a project preview or one of the built-in apps.
 type PhoneApp = Project | 'settings' | 'messages' | 'wallet'
 
@@ -1320,6 +1508,42 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
     setNotificationsOpen(true)
     trackEvent('hero_notifications_open')
   }
+
+  // Lock screen: always server-rendered, then skipped before paint for returning visitors and
+  // reduced-motion users (the inline script hides it on a full load; this covers client navigations).
+  const [lockPhase, setLockPhase] = useState<LockPhase>('locked')
+  const [locked, setLocked] = useState(true)
+
+  useLayoutEffect(() => {
+    let skip = Boolean(screenRef.current?.querySelector('#phone-lock[hidden]'))
+    try {
+      skip ||= matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(localStorage.getItem(phoneUnlockedKey))
+    } catch {}
+    if (skip) setLocked(false)
+  }, [])
+
+  const unlockedRef = useRef(false)
+  const unlock = useCallback((method: string) => {
+    if (unlockedRef.current) return
+    unlockedRef.current = true
+    setLockPhase('unlocked')
+    setLocked(false)
+    try {
+      localStorage.setItem(phoneUnlockedKey, '1')
+    } catch {}
+    trackEvent('hero_unlock', { method })
+  }, [])
+
+  // Face ID scans, succeeds, then the lock screen slides away.
+  useEffect(() => {
+    if (!locked) return
+    const timers = [
+      window.setTimeout(() => setLockPhase('scanning'), 700),
+      window.setTimeout(() => setLockPhase('unlocked'), 1600),
+      window.setTimeout(() => unlock('auto'), 2100),
+    ]
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [locked, unlock])
 
   // Jiggle mode: press and hold an icon, then drag icons onto each other to rearrange them.
   const [jiggle, setJiggle] = useState(false)
@@ -1383,9 +1607,11 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
     trackEvent('hero_app_open', { project: typeof app === 'string' ? app : app.slug })
   }
 
+  // Home-screen items pop in once the phone is unlocked.
   const pop = (i: number) => ({
     initial: reduce ? { opacity: 1 } : { opacity: 0, scale: 0.6 },
-    animate: { opacity: 1, scale: 1 },
+    // No target while locked: they stay at `initial` until unlock remounts them.
+    animate: locked && !reduce ? undefined : { opacity: 1, scale: 1 },
     transition: reduce
       ? { duration: 0 }
       : { delay: 0.35 + i * 0.05, type: 'spring' as const, stiffness: 420, damping: 22 },
@@ -1403,8 +1629,18 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
               onClick={(e) => {
                 if (jiggle && !(e.target as HTMLElement).closest('a, button')) setJiggle(false)
               }}
+              onFocusCapture={() => {
+                if (locked) unlock('focus')
+              }}
               className="phone-wallpaper relative aspect-[9/18] overflow-hidden rounded-[2.5rem]"
             >
+              <AnimatePresence>
+                {locked ? (
+                  <LockScreen key="lock" phase={lockPhase} clock={clock} activity={activity} onUnlock={unlock} />
+                ) : null}
+              </AnimatePresence>
+              {locked ? <InlineScript html={skipLockScript} /> : null}
+
               {/* Status bar */}
               <div
                 className={`relative z-20 flex items-center justify-between px-7 pt-3.5 text-[0.72rem] font-semibold transition duration-300 ${lightApp ? 'text-foreground' : 'text-white'} ${island || jiggle ? 'opacity-0' : ''}`}
@@ -1441,7 +1677,7 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
               </motion.div>
 
               {/* Pull down from the top edge (or tap the island) to open the Notification Center */}
-              {jiggle || notificationsOpen ? null : (
+              {jiggle || notificationsOpen || locked ? null : (
                 <motion.button
                   type="button"
                   aria-label="Open Notification Center"
@@ -1465,8 +1701,9 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
                 </button>
               ) : null}
 
-              {/* Widget */}
+              {/* Widget — remounted on unlock so it pops in as on a fresh load */}
               <motion.div
+                key={locked ? 'widget-locked' : 'widget'}
                 {...pop(0)}
                 className="mx-4 mt-6 rounded-[1.4rem] bg-white/20 p-3.5 text-white ring-1 ring-white/25 backdrop-blur-md"
               >
@@ -1480,7 +1717,7 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
               </motion.div>
 
               {/* App grid — each icon launches a preview of that project */}
-              <div className="mt-5 grid grid-cols-4 gap-x-2 gap-y-4 px-4">
+              <div key={locked ? 'grid-locked' : 'grid'} className="mt-5 grid grid-cols-4 gap-x-2 gap-y-4 px-4">
                 {orderedProjects.map((project, i) => {
                   const intro = pop(projects.indexOf(project) + 1)
                   return (
@@ -1689,7 +1926,11 @@ function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
       </div>
 
       <p className="mt-5 text-center text-xs text-muted-foreground">
-        {jiggle ? 'Drag icons to rearrange · tap Done when finished' : 'Tap an app · pull down from the top for notifications · hold to rearrange'}
+        {locked
+          ? 'Swipe up or tap to unlock'
+          : jiggle
+            ? 'Drag icons to rearrange · tap Done when finished'
+            : 'Tap an app · pull down from the top for notifications · hold to rearrange'}
       </p>
     </div>
   )
@@ -1922,13 +2163,18 @@ function GalleryModal({
   const next = () => setIndex((i) => (i + 1) % images.length)
 
   useEffect(() => {
+    // Capture phase + stopImmediatePropagation: the gallery can sit on top of the app sheet,
+    // and Escape should close only the gallery.
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation()
+        onClose()
+      }
       if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % images.length)
       if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + images.length) % images.length)
     }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
   }, [onClose, images.length])
 
   // Move focus into the dialog on open, restore it to the opener on close (a11y),
@@ -2049,7 +2295,7 @@ function GalleryModal({
   )
 }
 
-// App Store–style listing: icon + name, info row, swipeable screenshots, details.
+// App Store–style listing: icon + name, info row, swipeable screenshots, details. Shown inside AppSheet.
 function AppListing({ project }: { project: Project }) {
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null)
   const [mounted, setMounted] = useState(false)
@@ -2064,7 +2310,7 @@ function AppListing({ project }: { project: Project }) {
 
   return (
     <>
-      {/* Portal to <body>: the Reveal wrapper's transform would otherwise trap the fixed overlay inside this card. */}
+      {/* Portal to <body>: the sheet's transform would otherwise trap the fixed overlay inside this card. */}
       {mounted
         ? createPortal(
             <AnimatePresence>
@@ -2083,16 +2329,18 @@ function AppListing({ project }: { project: Project }) {
           )
         : null}
 
-      <article id={`app-${project.slug}`} className="surface-card-strong scroll-mt-24 overflow-hidden">
+      <article className="surface-card-strong overflow-hidden">
         <div className="p-5 sm:p-8">
           {/* Header */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:flex-nowrap sm:gap-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pr-10 sm:flex-nowrap sm:gap-5">
             <AppIcon
               project={project}
               className="h-16 w-16 shrink-0 rounded-[1.1rem] shadow-sm sm:h-20 sm:w-20 sm:rounded-[1.35rem]"
             />
             <div className="min-w-0 flex-1">
-              <h3 className="text-xl font-bold tracking-[-0.02em] text-foreground sm:text-2xl">{project.name}</h3>
+              <h3 id={`app-${project.slug}-title`} className="text-xl font-bold tracking-[-0.02em] text-foreground sm:text-2xl">
+                {project.name}
+              </h3>
               <p className="mt-0.5 text-sm text-muted-foreground sm:text-base">{project.category}</p>
               {project.inProgress ? (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#d97706]/10 px-2.5 py-0.5 text-xs font-semibold text-[#b45309]">
@@ -2214,6 +2462,217 @@ function AppListing({ project }: { project: Project }) {
   )
 }
 
+// Full listing as a modal sheet over the page (slides up from the bottom on phones).
+function AppSheet({ project, onClose }: { project: Project; onClose: () => void }) {
+  const reduceMotion = useReducedMotion()
+  const dialogRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onClose])
+
+  // Same focus + scroll-lock handling as GalleryModal.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialogRef.current?.focus()
+    return () => {
+      document.body.style.overflow = previousOverflow
+      opener?.focus?.()
+    }
+  }, [])
+
+  return createPortal(
+    <motion.div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`app-${project.slug}-title`}
+      tabIndex={-1}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.2 }}
+      className="fixed inset-0 z-[900] overflow-y-auto overscroll-contain bg-[#0b0c0f]/55 backdrop-blur-sm focus:outline-none"
+      onClick={onClose}
+    >
+      <div className="flex min-h-full items-end justify-center sm:items-center sm:px-6 sm:py-12">
+        <motion.div
+          initial={{ y: reduceMotion ? 0 : 48, opacity: reduceMotion ? 1 : 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: reduceMotion ? 0 : 48, opacity: reduceMotion ? 1 : 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-16 w-full max-w-4xl sm:mt-0 [&>article]:rounded-b-none sm:[&>article]:rounded-b-[inherit]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={`Close ${project.name}`}
+            className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground/70 transition hover:bg-border hover:text-foreground sm:right-5 sm:top-5"
+          >
+            <X size={18} />
+          </button>
+          <AppListing project={project} />
+        </motion.div>
+      </div>
+    </motion.div>,
+    document.body
+  )
+}
+
+// Carousel card: a cover (phone screenshot, desktop screenshot, or big icon) over the app's name.
+function AppCard({ project, onOpen }: { project: Project; onOpen: (slug: string) => void }) {
+  const cover = project.mockups?.[0]
+
+  return (
+    <button
+      id={`app-${project.slug}`}
+      type="button"
+      onClick={() => onOpen(project.slug)}
+      aria-haspopup="dialog"
+      aria-label={`Open ${project.name}`}
+      className="group surface-card-strong flex w-[78vw] max-w-[20rem] shrink-0 snap-start scroll-mt-24 flex-col overflow-hidden text-left transition duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-[20rem]"
+    >
+      <div
+        className="relative h-60 w-full overflow-hidden"
+        style={{ background: `linear-gradient(160deg, ${project.accent}1f, ${project.accent}52)` }}
+      >
+        {cover && project.landscapeMockups ? (
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            className="absolute left-5 top-7 aspect-[16/10] w-[calc(100%-2.5rem)] rounded-lg object-cover object-top shadow-[0_12px_32px_-12px_rgba(16,17,20,0.45)] transition duration-500 group-hover:-translate-y-1.5 motion-reduce:transition-none"
+          />
+        ) : cover ? (
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            className="absolute left-1/2 top-7 w-[52%] -translate-x-1/2 rounded-[1.35rem] shadow-[0_16px_36px_-14px_rgba(16,17,20,0.5)] transition duration-500 group-hover:-translate-y-[calc(0.375rem)] motion-reduce:transition-none"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <AppIcon
+              project={project}
+              className="h-24 w-24 rounded-[1.6rem] shadow-[0_16px_36px_-14px_rgba(16,17,20,0.5)] transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+            />
+          </div>
+        )}
+        {project.inProgress ? (
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#b45309] backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
+            In development
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 border-t border-border p-4">
+        <div className="flex items-center gap-3">
+          <AppIcon project={project} className="h-11 w-11 shrink-0 rounded-[0.8rem]" />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-base font-bold tracking-[-0.01em] text-foreground">{project.name}</h3>
+            <p className="truncate text-sm text-muted-foreground">{project.category}</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-accent/10 px-3.5 py-1 text-sm font-bold text-accent transition group-hover:bg-accent/15">
+            View
+          </span>
+        </div>
+        <p className="line-clamp-2 text-sm leading-6 text-foreground/70">{project.description}</p>
+      </div>
+    </button>
+  )
+}
+
+// One swipeable row of app cards, with arrow buttons on desktop and position dots.
+function AppCarousel({ onOpen }: { onOpen: (slug: string) => void }) {
+  const railRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  const [atStart, setAtStart] = useState(true)
+  const [atEnd, setAtEnd] = useState(false)
+  const reduceMotion = useReducedMotion()
+
+  const cards = () => Array.from(railRef.current?.children ?? []) as HTMLElement[]
+  // Where a snapped card's left edge sits: the rail's edge plus its scroll padding.
+  const snapLine = (rail: HTMLElement) =>
+    rail.getBoundingClientRect().left + (parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0)
+
+  const sync = useCallback(() => {
+    const rail = railRef.current
+    if (!rail) return
+    const left = rail.scrollLeft
+    const line = snapLine(rail)
+    const offsets = cards().map((card) => Math.abs(card.getBoundingClientRect().left - line))
+    const nearest = offsets.indexOf(Math.min(...offsets))
+    const end = left + rail.clientWidth >= rail.scrollWidth - 4
+    setActive(end ? projects.length - 1 : nearest)
+    setAtStart(left <= 4)
+    setAtEnd(end)
+  }, [])
+
+  useEffect(() => {
+    sync()
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
+  }, [sync])
+
+  const scrollToCard = (index: number) => {
+    const rail = railRef.current
+    const card = cards()[Math.max(0, Math.min(projects.length - 1, index))]
+    if (!rail || !card) return
+    rail.scrollBy({
+      left: card.getBoundingClientRect().left - snapLine(rail),
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    })
+  }
+
+  const arrowClass =
+    'flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary disabled:pointer-events-none disabled:opacity-35'
+
+  return (
+    <div>
+      <div className="mb-4 hidden justify-end gap-2 sm:flex">
+        <button type="button" onClick={() => scrollToCard(active - 1)} disabled={atStart} aria-label="Previous apps" className={arrowClass}>
+          <ChevronLeft size={18} />
+        </button>
+        <button type="button" onClick={() => scrollToCard(active + 1)} disabled={atEnd} aria-label="More apps" className={arrowClass}>
+          <ChevronRight size={18} />
+        </button>
+      </div>
+
+      {/* Bleeds to the screen edge on phones so the next card peeks in. */}
+      <div
+        ref={railRef}
+        onScroll={sync}
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 sm:mx-0 sm:scroll-px-0 sm:px-0"
+      >
+        {projects.map((project) => (
+          <AppCard key={project.slug} project={project} onOpen={onOpen} />
+        ))}
+      </div>
+
+      <div className="mt-3 flex justify-center gap-1.5">
+        {projects.map((project, i) => (
+          <button
+            key={project.slug}
+            type="button"
+            onClick={() => scrollToCard(i)}
+            aria-label={`Scroll to ${project.name}`}
+            aria-current={i === active}
+            className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === active ? 'w-5 bg-foreground' : 'w-1.5 bg-foreground/20 hover:bg-foreground/40'}`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const skillLevelBars: Record<SkillLevel, number> = {
   Expert: 4,
   Proficient: 3,
@@ -2308,6 +2767,21 @@ export default function PortfolioHome({
   const router = useRouter()
   const { scrollYProgress } = useScroll()
   const [spotlightOpen, setSpotlightOpen] = useState(false)
+  // Slug of the app whose full listing is open in the sheet.
+  const [openApp, setOpenApp] = useState<string | null>(null)
+  const openProject = projects.find((project) => project.slug === openApp)
+  const closeApp = useCallback(() => setOpenApp(null), [])
+
+  // "View full listing" links and shared #app-<slug> URLs open the listing they point at.
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.slice(1)
+      if (hash.startsWith('app-')) setOpenApp(hash.slice(4))
+    }
+    syncFromHash()
+    window.addEventListener('hashchange', syncFromHash)
+    return () => window.removeEventListener('hashchange', syncFromHash)
+  }, [])
   const [modKey, setModKey] = useState('⌘')
   const closeSpotlight = useCallback(() => setSpotlightOpen(false), [])
   const chatRef = useRef<HTMLDivElement>(null)
@@ -2458,6 +2932,7 @@ export default function PortfolioHome({
     }`
 
   const jumpTo = (id: string) => {
+    if (id.startsWith('app-')) setOpenApp(id.slice(4))
     document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
     window.history.replaceState(null, '', `#${id}`)
   }
@@ -2797,7 +3272,7 @@ export default function PortfolioHome({
 
         {/* Apps */}
         <section id="projects" className="section-shell">
-          <div className="shell space-y-10">
+          <div className="shell space-y-6 sm:space-y-4">
             <Reveal>
               <SectionHeader
                 label="Apps"
@@ -2806,13 +3281,13 @@ export default function PortfolioHome({
               />
             </Reveal>
 
-            <div className="space-y-8">
-              {projects.map((project) => (
-                <Reveal key={project.slug}>
-                  <AppListing project={project} />
-                </Reveal>
-              ))}
-            </div>
+            <Reveal>
+              <AppCarousel onOpen={setOpenApp} />
+            </Reveal>
+
+            <AnimatePresence>
+              {openProject ? <AppSheet key={openProject.slug} project={openProject} onClose={closeApp} /> : null}
+            </AnimatePresence>
           </div>
         </section>
 
