@@ -48,6 +48,29 @@ const shots = (dir: string, count: number) =>
 
 export const projects: Project[] = [
   {
+    slug: 'pocket-score',
+    name: 'Pocket Score',
+    homeLabel: 'Pocket Score',
+    category: 'Sports · Cricket',
+    type: 'Personal',
+    platform: 'Flutter',
+    description:
+      'A cricket scoring and community app for local and amateur teams, live on Google Play. Ball-by-ball scoring with a live scoreboard, groups with guest players and invite links, career stats, leaderboards, a social feed and push notifications.',
+    tags: ['Flutter', 'Dart', 'Supabase (Postgres)', 'Realtime', 'Edge Functions', 'Firebase FCM', 'Codemagic'],
+    stats: [
+      { label: 'DB tables', value: '24' },
+      { label: 'Scoring', value: 'Live' },
+    ],
+    impact:
+      'Designed, built and released it solo, from the Postgres schema with row-level security on every table to closed testing with real users and the Play Store launch.',
+    accent: '#047857',
+    icon: Sparkles,
+    appIcon: '/projects/pocket-score/icon.png',
+    mockups: shots('pocket-score', 8),
+    inProgress: true,
+    links: [{ label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.pocketscore.app', icon: Play }],
+  },
+  {
     slug: 'dyshez',
     name: 'Dyshez',
     homeLabel: 'Dyshez',
@@ -90,27 +113,6 @@ export const projects: Project[] = [
     icon: Layers3,
     appIcon: '/projects/split-ease/icon.png',
     mockups: shots('split-ease', 17),
-    links: [],
-  },
-  {
-    slug: 'pocket-score',
-    name: 'Pocket Score',
-    homeLabel: 'Pocket Score',
-    category: 'Sports · Cricket',
-    type: 'Personal',
-    platform: 'Flutter',
-    description:
-      'Live cricket scoring for gully matches. Ball-by-ball scoring with animated FOUR/SIX celebrations, squads, coin toss, wickets, and player rankings — and it all works fully offline.',
-    tags: ['Flutter', 'Dart', 'Hive', 'Offline-first', 'Custom Animations', 'Clean Architecture'],
-    stats: [
-      { label: 'Screens', value: '16+' },
-      { label: 'Offline', value: '100%' },
-    ],
-    impact: 'Built the full match lifecycle — setup, live scoring, scorecard — offline, with smooth animated feedback.',
-    accent: '#7c6fcf',
-    icon: Sparkles,
-    appIcon: '/projects/pocket-score/icon.png',
-    mockups: shots('pocket-score', 16),
     links: [],
   },
   {
@@ -175,7 +177,6 @@ export const projects: Project[] = [
     icon: Anvil,
     appIcon: '/projects/krushna-forge/icon.png',
     appIconWide: true,
-    inProgress: true,
     landscapeMockups: true,
     mockups: [
       'login',

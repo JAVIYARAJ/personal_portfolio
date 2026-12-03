@@ -15,9 +15,9 @@ const stats = [
 
 // Home-screen tiles: real icons where we have a PNG, tinted letter tiles otherwise.
 const tiles: { icon?: string; letter?: string; bg: string }[] = [
+  { icon: 'projects/pocket-score/icon.png', bg: '#ffffff' },
   { icon: 'projects/dyshez/icon.png', bg: '#ffffff' },
   { icon: 'projects/split-ease/icon.png', bg: '#ffffff' },
-  { icon: 'projects/pocket-score/icon.png', bg: '#ffffff' },
   { icon: 'projects/krushna-forge/icon.png', bg: '#ffffff' },
   { letter: 'G', bg: '#8b6d5c' },
   { letter: 'S', bg: '#ff6a00' },

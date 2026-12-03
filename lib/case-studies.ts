@@ -143,62 +143,58 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   'pocket-score': {
-    role: 'Solo developer · Personal project',
+    role: 'Solo developer · Own product · 2026',
     responsibilities: [
-      'Product and design across 21 screens, including the "Midnight Studio" dark theme',
-      'Ball-by-ball scoring engine built on flutter_bloc',
-      'Supabase backend: Postgres schema, row-level security, RPC functions and triggers',
-      'Live scores for followers with Supabase Realtime',
-      'Player career stats and Batter, Bowler and Impact rankings',
-      'CI with GitHub Actions: a release APK on every push to main',
+      'Designed, built and released the app on Google Play on my own',
+      'Ball-by-ball scoring with a live scoreboard and a locked in-match flow so matches are always ended cleanly',
+      'Per-match player stats that roll up into career profiles, with automated career-milestone notifications',
+      'Groups with member management and group matches, plus guest players and invite links',
+      'Social feed generated from match events, with likes, comments, reporting and per-user settings',
+      'Supabase backend, FCM push notifications and Codemagic builds for the Play Store',
     ],
     problem:
-      'Weekend box cricket and gully cricket are usually scored on paper, in a notes app, or not at all. Professional scoring apps are built for league cricket, with rules and setup screens that don’t fit a 6-over game between friends. The scorer is usually also playing, so recording a ball has to take one tap, mistakes have to be undoable, and a match must never be lost if the phone locks or the app is killed. Pocket Score started as an offline-only scorer in April 2026 and was rebuilt in v2 as an online, multi-user app.',
+      'Box cricket, gully cricket and tennis-ball matches between friends are usually scored on paper, in a notes app, or not at all, so stats are lost and arguments are never settled. The scorer is often also playing, so recording a ball has to be one tap, mistakes have to be undoable, and a match must not be lost if the app closes. Not everyone playing has the app either, but their runs and wickets still need to count.',
     approach: [
       {
         title: 'One bloc for every cricket rule',
-        body: 'ScoreBloc models the full innings: striker, non-striker, bowler, partnership, extras, fall of wickets and the ball-by-ball log. Every rule is an event (RecordBall, ChangeBowler, RetirePlayer, StartSuperOverInnings…), so wides, no-balls with runs off the bat, free hits, run-outs, retirements and last man standing are handled in one place instead of in button handlers.',
-      },
-      {
-        title: 'A guided match flow',
-        body: 'Setup → team selection with captains → lineup → match rules → toss → openers → scoring → result. Max overs per bowler and power play overs are set after team selection, so they fit the actual squad size, and tied matches can go to a super over.',
+        body: 'ScoreBloc models the full innings: striker, non-striker, bowler, partnership, extras, fall of wickets and the ball-by-ball log. Every rule is an event, so wides, no-balls, wickets, retirements and super overs are handled in one place instead of in button handlers.',
       },
       {
         title: 'Live scores in real time',
-        body: 'The scorer’s phone writes the live innings to Supabase after each ball. Everyone else follows on a live score screen that updates instantly through Supabase Realtime, and match lists show a game moving from live to completed without a refresh.',
+        body: 'The scorer’s phone saves every ball to Supabase, and group members follow the match live through Supabase Realtime, with scorecard, graphs and overs views.',
       },
       {
-        title: 'Groups and fair rankings',
-        body: 'Players join a group with a 6-character invite code or a QR code. Each group has its own match history and leaderboard, and a ranking calculator combines strike rate, average, recent form, economy and fielding into Batter, Bowler and Impact scores, with a visible breakdown of each rating.',
+        title: 'Groups that include non-users',
+        body: 'Players join a group by code, link or QR code. Guest players can be scored without having the app, and their stats move to their own profile if they join later.',
       },
       {
-        title: 'Rules in the database',
-        body: 'Screens and blocs never build SQL; they call repositories, which call Postgres RPC functions for group joins, match and stats upserts and account deletion. Row-level security is on every table, so live scores can be public while users can only change their own data.',
+        title: 'Security in the database',
+        body: 'A 24-table PostgreSQL schema with Row-Level Security enabled on every table, so access rules hold no matter which screen or client makes the request.',
+      },
+      {
+        title: 'Notifications people control',
+        body: 'A Supabase Edge Function triggers Firebase Cloud Messaging, with device-token management and per-user notification preferences.',
       },
     ],
     challenges: [
       {
         title: 'Never losing a match',
-        body: 'Match and score state serialise to JSON, and restore events rebuild the exact session from the saved live score after the app is killed or the battery dies.',
+        body: 'The in-match flow is locked so a match is always ended deliberately, and if the app closes mid-match the scorer picks up exactly where they left off.',
       },
       {
         title: 'Exact undo',
         body: 'Each state keeps a history of previous states, so undoing a ball restores the snapshot exactly instead of trying to recalculate backwards.',
       },
       {
-        title: 'From offline to online',
-        body: 'v1 kept everything on the device. The move to Supabase happened in stages (schema and security first, then RPCs, then realtime) while keeping the same bloc APIs, so the scoring screen never came to depend on the network.',
-      },
-      {
-        title: 'Store account-deletion rules',
-        body: 'Account deletion is a soft delete with a 7-day grace period: signing back in cancels it, and data is removed permanently after 7 days.',
+        title: 'Play Store policy and operations',
+        body: 'Added in-app account deletion to meet Play Store policy, a remote maintenance mode, and reporting for moderating the social feed.',
       },
     ],
     results: [
-      'Took the app from an offline scorer to an online, real-time, multi-user product in about two months',
-      'A scoring engine covering extras, free hits, every wicket type, retirements, bowler limits, power plays and super overs',
-      '~23k lines of Dart across 21 screens, with row-level security on every table and automated Android builds',
-      'Meets both stores’ in-app account deletion requirement',
+      'Released on Google Play as com.pocketscore.app',
+      'Ran a closed-testing programme with real users before release',
+      'A 24-table PostgreSQL schema with Row-Level Security on every table',
+      'Play Store builds automated with Codemagic CI/CD',
     ],
   },
 

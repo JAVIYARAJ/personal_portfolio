@@ -2632,16 +2632,30 @@ function AppCarousel({ onOpen }: { onOpen: (slug: string) => void }) {
     })
   }
 
+  // Arrows step from the card at the rail's left edge, not from the highlighted dot: at the end of
+  // the rail the dot is on the last app while several earlier cards are still on screen.
+  const step = (direction: 1 | -1) => {
+    const rail = railRef.current
+    if (!rail) return
+    const line = snapLine(rail)
+    const offsets = cards().map((card) => card.getBoundingClientRect().left - line)
+    const index =
+      direction === 1
+        ? offsets.findIndex((offset) => offset > 4)
+        : offsets.map((offset) => offset < -4).lastIndexOf(true)
+    if (index !== -1) scrollToCard(index)
+  }
+
   const arrowClass =
     'flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary disabled:pointer-events-none disabled:opacity-35'
 
   return (
     <div>
       <div className="mb-4 hidden justify-end gap-2 sm:flex">
-        <button type="button" onClick={() => scrollToCard(active - 1)} disabled={atStart} aria-label="Previous apps" className={arrowClass}>
+        <button type="button" onClick={() => step(-1)} disabled={atStart} aria-label="Previous apps" className={arrowClass}>
           <ChevronLeft size={18} />
         </button>
-        <button type="button" onClick={() => scrollToCard(active + 1)} disabled={atEnd} aria-label="More apps" className={arrowClass}>
+        <button type="button" onClick={() => step(1)} disabled={atEnd} aria-label="More apps" className={arrowClass}>
           <ChevronRight size={18} />
         </button>
       </div>
@@ -2751,6 +2765,97 @@ function SkillCard({ group, variant }: { group: SkillGroup; variant: SkillCardVa
         </ul>
       </div>
     </div>
+  )
+}
+
+const promoStorageKey = 'pocket-score-banner-closed'
+
+// Compact promo for my own app, above the top bar. Closing it is remembered on this device.
+function PocketScoreBanner() {
+  const [open, setOpen] = useState(true)
+  const project = projects.find((item) => item.slug === 'pocket-score')
+  const playUrl = project?.links.find((link) => link.label === 'Google Play')?.href
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(promoStorageKey)) setOpen(false)
+    } catch {
+      // Storage can be blocked; the banner then just stays until closed.
+    }
+  }, [])
+
+  // The fixed header is taller while the banner shows, so anchor jumps need the extra room.
+  useEffect(() => {
+    if (!open) return
+    document.documentElement.style.scrollPaddingTop = '5rem'
+    return () => {
+      document.documentElement.style.scrollPaddingTop = ''
+    }
+  }, [open])
+
+  if (!open || !project || !playUrl) return null
+
+  const close = () => {
+    setOpen(false)
+    try {
+      localStorage.setItem(promoStorageKey, '1')
+    } catch {}
+  }
+
+  return (
+    <aside
+      data-promo
+      aria-label={`Download ${project.name}`}
+      className="relative h-20 overflow-hidden bg-gradient-to-br from-[#047857] to-[#043d2e] text-white"
+    >
+      <div aria-hidden className="absolute -right-6 -top-24 h-52 w-52 rounded-full border-[22px] border-white/[0.07]" />
+      <div className="shell relative flex h-full items-center gap-3 sm:gap-4">
+        <AppIcon project={project} className="h-12 w-12 shrink-0 rounded-[0.8rem] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.5)]" />
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate font-mono text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[#fcd34d]">
+            <span className="sm:hidden">On Google Play</span>
+            <span className="hidden sm:inline">My app · Now on Google Play</span>
+          </p>
+          <p className="mt-0.5 truncate text-base font-bold tracking-[-0.01em] sm:text-lg">
+            <span className="hidden sm:inline">Score your cricket with </span>
+            {project.name}
+          </p>
+          <p className="hidden truncate text-xs text-white/80 sm:block">
+            Ball-by-ball scoring, live scores, groups and leaderboards. No ads.
+          </p>
+        </div>
+        <a
+          href={playUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackEvent('app_download_click', { location: 'top_banner', app: project.slug })}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-bold text-[#064e3b] transition hover:bg-white/90"
+        >
+          <Play size={13} fill="currentColor" />
+          <span className="hidden sm:inline">Get it on Google Play</span>
+          <span className="sm:hidden">Get app</span>
+        </a>
+        {/* Store screenshots peeking up from the bottom edge on wider screens. */}
+        <div aria-hidden className="relative hidden h-full w-28 shrink-0 md:block">
+          {project.mockups?.slice(1, 3).map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              className={`absolute w-12 rounded-md shadow-[0_8px_18px_-8px_rgba(0,0,0,0.6)] ${i === 0 ? 'left-2 top-3 -rotate-6' : 'left-[3.4rem] top-2 rotate-6'}`}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close banner"
+          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
+        >
+          <X size={16} />
+        </button>
+      </div>
+    </aside>
   )
 }
 
@@ -3053,7 +3158,7 @@ export default function PortfolioHome({
   ]
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="group/page relative overflow-x-hidden">
       <a
         href="#main-content"
         className="sr-only z-[210] rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -3067,6 +3172,7 @@ export default function PortfolioHome({
 
       {/* Top bar */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
+        <PocketScoreBanner />
         {/* Scroll progress */}
         <motion.div
           aria-hidden
@@ -3151,7 +3257,7 @@ export default function PortfolioHome({
 
       <main id="main-content">
         {/* Hero */}
-        <section id="home" className="relative pt-28 sm:pt-32">
+        <section id="home" className="relative pt-28 group-has-[[data-promo]]/page:pt-[12rem] sm:pt-32 sm:group-has-[[data-promo]]/page:pt-[13rem]">
           <div aria-hidden className="soft-grid pointer-events-none absolute inset-0 -z-10" />
           <div className="shell grid items-center gap-14 pb-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pb-20">
             <Reveal className="space-y-7">
