@@ -6,25 +6,15 @@ import { useRouter } from 'next/navigation'
 import type { GitHubActivity, GitHubStats, Repo } from '@/lib/github'
 import { hasCaseStudy } from '@/lib/case-studies'
 import { projects, type Project } from '@/lib/projects'
-import { siteHost, siteUrl } from '@/lib/site'
-import type { ChangeEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent, PointerEvent, ReactNode } from 'react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ChangeEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useInView,
-  useReducedMotion,
-  useScroll,
-} from 'framer-motion'
+import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  BatteryFull,
-  Camera,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -36,7 +26,6 @@ import {
   Database,
   Download,
   FileText,
-  Flashlight,
   GitBranch,
   Github,
   Globe,
@@ -45,32 +34,25 @@ import {
   LayoutGrid,
   Layers3,
   Linkedin,
-  Lock,
-  LockOpen,
   Mail,
-  MapPin,
+  Menu,
   MessageCircle,
-  Play,
+  Plus,
   Rocket,
   Search,
   Send,
   Server,
-  Settings as SettingsIcon,
-  Share2,
   ShieldCheck,
-  SignalHigh,
   Smartphone,
   Sparkles,
   Star,
-  Trophy,
   Twitter,
   UserPlus,
-  Wallet,
-  Wifi,
   Workflow,
   X,
   Zap,
 } from 'lucide-react'
+
 
 const emailAddress = 'javiyaraj4@gmail.com'
 const resumeUrl = '/resume.pdf'
@@ -87,77 +69,34 @@ const socialLinks = [
   { label: 'X / Twitter', href: 'https://x.com/Rjcoding', icon: Twitter, tile: '#101114' },
 ]
 
-// Bottom tab bar. Every section on the page maps to one tab so the active
-// state stays meaningful while scrolling through the in-between sections.
-const tabs = [
-  { id: 'home', label: 'Home', icon: House },
-  { id: 'projects', label: 'Apps', icon: LayoutGrid },
-  { id: 'skills', label: 'Skills', icon: Layers3 },
-  { id: 'experience', label: 'Journey', icon: History },
-  { id: 'contact', label: 'Contact', icon: MessageCircle },
-]
 
-const sectionToTab: Record<string, string> = {
-  home: 'home',
-  about: 'home',
-  projects: 'projects',
-  'open-source': 'projects',
-  skills: 'skills',
-  experience: 'experience',
-  achievements: 'experience',
-  services: 'contact',
-  contact: 'contact',
-}
+const navLinks = [
+  { id: 'projects', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'experience', label: 'Journey' },
+  { id: 'contact', label: 'Contact' },
+]
 
 // Everything Spotlight (⌘K) can jump to, besides the apps and actions.
 const spotlightSections = [
   { id: 'home', label: 'Home', hint: 'Back to the top', icon: House },
-  { id: 'about', label: 'About', hint: 'How I work', icon: Sparkles },
-  { id: 'projects', label: 'Apps', hint: 'Everything I’ve shipped', icon: LayoutGrid },
-  { id: 'open-source', label: 'Open source', hint: 'GitHub repositories', icon: GitBranch },
+  { id: 'projects', label: 'Work', hint: 'Everything I’ve shipped', icon: LayoutGrid },
+  { id: 'about', label: 'About', hint: 'Who I am', icon: Sparkles },
   { id: 'skills', label: 'Skills', hint: 'My toolkit', icon: Layers3 },
-  { id: 'experience', label: 'Journey', hint: 'Version history of my career', icon: History },
-  { id: 'achievements', label: 'Achievements', hint: 'Badges I’ve earned', icon: Trophy },
-  { id: 'services', label: 'Services', hint: 'In-app purchases — what you can hire me for', icon: Rocket },
+  { id: 'experience', label: 'Journey', hint: 'Where I’ve worked', icon: History },
+  { id: 'services', label: 'Services', hint: 'What you can hire me for', icon: Rocket },
+  { id: 'open-source', label: 'Open source', hint: 'GitHub and badges', icon: GitBranch },
   { id: 'contact', label: 'Contact', hint: 'Send me a message', icon: MessageCircle },
 ]
 
-type SettingsRow = {
-  label: string
-  value?: string
-  icon: LucideIcon
-  color: string
-  href?: string
-  online?: boolean
-}
-
-// The hero phone's Settings app: an "About me" written as iOS settings.
-const settingsGroups: SettingsRow[][] = [
-  [
-    { label: 'Status', value: 'Available', icon: Zap, color: '#16a34a', online: true },
-    { label: 'Experience', value: '4+ years', icon: History, color: '#2f5bff' },
-    { label: 'Apps shipped', value: '15+', icon: LayoutGrid, color: '#6a4bff' },
-    { label: 'Location', value: 'India · IST', icon: MapPin, color: '#ef4444' },
-  ],
-  [
-    { label: 'Languages', value: 'Kotlin, Dart, TS', icon: Cpu, color: '#ea580c' },
-    { label: 'Mobile', value: 'Compose, Flutter', icon: Smartphone, color: '#16a34a' },
-    { label: 'Web', value: 'React, Next.js', icon: Globe, color: '#0d9488' },
-    { label: 'Architecture', value: 'Clean · MVVM · BLoC', icon: Layers3, color: '#7c3aed' },
-  ],
-  [
-    { label: 'Résumé', icon: FileText, color: '#5c616b', href: resumeUrl },
-    { label: 'Book a call', icon: CalendarDays, color: '#2f5bff', href: bookingUrl },
-    { label: 'Send a message', icon: MessageCircle, color: '#16a34a', href: '#contact' },
-  ],
+// Screenshot columns drifting behind the hero.
+const wall = [
+  ['pocket-score/mockup-1', 'dyshez/mockup-2', 'split-ease/mockup-3', 'pocket-score/mockup-4'],
+  ['dyshez/mockup-1', 'split-ease/mockup-1', 'pocket-score/mockup-3', 'dyshez/mockup-4'],
+  ['split-ease/mockup-2', 'pocket-score/mockup-2', 'dyshez/mockup-3', 'split-ease/mockup-5'],
 ]
 
-// Raj's local time, e.g. "12:06 AM". Only call after mount — it differs from the server render.
-function formatIstTime() {
-  return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(
-    new Date()
-  )
-}
 
 const marqueeItems = [
   'Kotlin',
@@ -430,13 +369,6 @@ const services: Service[] = [
     deliverables: ['Store submission & review', 'Staged rollouts & versioning', 'CI/CD (GitHub Actions, Codemagic)'],
   },
 ]
-
-const chatBubbles = [
-  'Hey 👋 thanks for stopping by!',
-  'Got an app idea, a codebase that needs help, or want a second opinion on architecture?',
-  'Send me a message — I usually reply within a day.',
-]
-
 const btnPrimary =
   'inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background transition hover:bg-foreground/85'
 const btnSecondary =
@@ -475,29 +407,6 @@ function Reveal({ children, className = '', delay = 0 }: RevealProps) {
   )
 }
 
-function SectionHeader({
-  label,
-  title,
-  description,
-}: {
-  label: string
-  title: string
-  description?: string
-}) {
-  return (
-    <div className="max-w-2xl space-y-4">
-      <p className="section-kicker">
-        <span className="eyebrow-dot" />
-        {label}
-      </p>
-      <h2 className="section-title">{title}</h2>
-      {description ? (
-        <p className="text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{description}</p>
-      ) : null}
-    </div>
-  )
-}
-
 // Rounded-square app icon: real icon image when we have one, otherwise a tinted tile.
 function AppIcon({ project, className }: { project: Project; className: string }) {
   const Icon = project.icon
@@ -528,1414 +437,6 @@ function AppIcon({ project, className }: { project: Project; className: string }
     </span>
   )
 }
-
-// Focus the app's close button on open, close on Escape, and hand focus back to the icon on close.
-function usePhoneAppFocus(onClose: () => void) {
-  const closeRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    closeRef.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      opener?.focus?.({ preventScroll: true })
-    }
-  }, [onClose])
-
-  return closeRef
-}
-
-// Apps open by zooming out of the tapped icon's position on the screen, like iOS.
-function appZoom(origin: string, reduce: boolean | null) {
-  return {
-    style: { transformOrigin: origin },
-    initial: reduce ? { opacity: 0 } : { opacity: 0, scale: 0.12, borderRadius: '40%' },
-    animate: { opacity: 1, scale: 1, borderRadius: '0%' },
-    exit: reduce ? { opacity: 0 } : { opacity: 0, scale: 0.12, borderRadius: '40%' },
-    transition: reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 320, damping: 30 },
-  }
-}
-
-// Tapping a project icon "launches" the app: a quick preview of the project.
-function PhoneAppPreview({ project, origin, onClose }: { project: Project; origin: string; onClose: () => void }) {
-  const reduce = useReducedMotion()
-  const closeRef = usePhoneAppFocus(onClose)
-  const shots = project.mockups?.slice(0, project.landscapeMockups ? 1 : 3)
-  const facts = [...project.stats, { label: 'Platform', value: project.platform }]
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-label={`${project.name} preview`}
-      {...appZoom(origin, reduce)}
-      className="absolute inset-0 z-10 flex flex-col overflow-hidden bg-background"
-    >
-      <div
-        className="relative px-5 pb-5 pt-11 text-white"
-        style={{ background: `linear-gradient(160deg, ${project.accent}, ${project.accent}c7)` }}
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close preview"
-          className="absolute right-3 top-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/20 text-white transition hover:bg-black/30"
-        >
-          <X size={14} />
-        </button>
-        <AppIcon project={project} className="h-14 w-14 rounded-[1rem] shadow-[0_6px_16px_rgba(0,0,0,0.25)]" />
-        <p className="mt-3 text-lg font-bold leading-tight">{project.name}</p>
-        <p className="text-[0.72rem] text-white/85">{project.category}</p>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 overflow-hidden px-4 pb-7 pt-4">
-        <dl className="grid grid-cols-3 gap-1.5 rounded-2xl bg-card p-2.5 text-center ring-1 ring-black/5">
-          {facts.map((fact) => (
-            <div key={fact.label} className="min-w-0">
-              <dd className="truncate text-[0.8rem] font-bold text-foreground">{fact.value}</dd>
-              <dt className="truncate text-[0.55rem] uppercase tracking-[0.08em] text-muted-foreground">{fact.label}</dt>
-            </div>
-          ))}
-        </dl>
-
-        <p className={`text-[0.75rem] leading-5 text-foreground/80 ${shots ? 'line-clamp-3' : 'line-clamp-6'}`}>
-          {project.description}
-        </p>
-
-        {shots ? (
-          <div className="flex gap-1.5 overflow-hidden">
-            {shots.map((src) => (
-              <img
-                key={src}
-                src={src}
-                alt=""
-                className={
-                  project.landscapeMockups
-                    ? 'aspect-[16/10] w-full rounded-lg object-cover ring-1 ring-black/5'
-                    : 'h-32 w-auto rounded-lg object-cover'
-                }
-              />
-            ))}
-          </div>
-        ) : null}
-
-        <a
-          href={`#app-${project.slug}`}
-          onClick={onClose}
-          className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground py-2.5 text-[0.75rem] font-semibold text-background transition hover:bg-foreground/85"
-        >
-          View full listing
-          <ArrowRight size={13} />
-        </a>
-      </div>
-    </motion.div>
-  )
-}
-
-// The Settings app: "About me" as an iOS settings screen.
-function PhoneSettings({ origin, onClose }: { origin: string; onClose: () => void }) {
-  const reduce = useReducedMotion()
-  const closeRef = usePhoneAppFocus(onClose)
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-label="Settings"
-      {...appZoom(origin, reduce)}
-      className="absolute inset-0 z-10 flex flex-col overflow-hidden bg-[#f2f2f7]"
-    >
-      <div className="flex items-end justify-between px-4 pb-1.5 pt-11">
-        <p className="text-[1.35rem] font-bold leading-none tracking-[-0.02em] text-foreground">Settings</p>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          className="rounded-full px-1 text-[0.78rem] font-semibold text-accent transition hover:text-accent-2"
-        >
-          Done
-        </button>
-      </div>
-
-      <div className="no-scrollbar flex-1 space-y-3.5 overflow-y-auto px-3 pb-8 pt-2">
-        {/* Profile card */}
-        <div className="flex items-center gap-3 rounded-xl bg-white p-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background">
-            RJ
-          </span>
-          <div className="min-w-0">
-            <p className="text-[0.85rem] font-semibold text-foreground">Raj Javiya</p>
-            <p className="truncate text-[0.65rem] text-muted-foreground">Senior Mobile Developer · Esparkbiz</p>
-          </div>
-        </div>
-
-        {settingsGroups.map((group, groupIndex) => (
-          <ul key={groupIndex} className="overflow-hidden rounded-xl bg-white">
-            {group.map((row, i) => {
-              const Icon = row.icon
-              const last = i === group.length - 1
-              const external = row.href && !row.href.startsWith('#')
-              const content = (
-                <>
-                  <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[0.4rem] text-white"
-                    style={{ background: row.color }}
-                  >
-                    <Icon size={13} />
-                  </span>
-                  <span
-                    className={`flex min-w-0 flex-1 items-center gap-2 py-2.5 pr-3 ${last ? '' : 'border-b border-black/[0.07]'}`}
-                  >
-                    <span className="shrink-0 text-[0.75rem] font-medium text-foreground">{row.label}</span>
-                    {row.value ? (
-                      <span className="ml-auto flex min-w-0 items-center gap-1 text-[0.7rem] text-muted-foreground">
-                        {row.online ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-online" /> : null}
-                        <span className="truncate">{row.value}</span>
-                      </span>
-                    ) : null}
-                    {row.href ? <ChevronRight size={13} className="ml-auto shrink-0 text-muted-foreground/60" /> : null}
-                  </span>
-                </>
-              )
-              return (
-                <li key={row.label}>
-                  {row.href ? (
-                    <a
-                      href={row.href}
-                      target={external ? '_blank' : undefined}
-                      rel={external ? 'noreferrer' : undefined}
-                      onClick={() => {
-                        trackEvent('hero_settings_row', { row: row.label })
-                        if (!external) onClose()
-                      }}
-                      className="flex items-center gap-2.5 pl-3 transition hover:bg-black/[0.03]"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <div className="flex items-center gap-2.5 pl-3">{content}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        ))}
-      </div>
-    </motion.div>
-  )
-}
-
-type PhoneChatMessage = { from: 'raj' | 'me'; text: string; status?: 'sending' | 'delivered' | 'failed' }
-type PhoneChatStep = 'name' | 'email' | 'message' | 'sending' | 'done'
-
-const phoneChatPlaceholders: Record<PhoneChatStep, string> = {
-  name: 'Your name',
-  email: 'you@company.com',
-  message: 'Tell me about your project…',
-  sending: 'Sending…',
-  done: 'Message sent ✓',
-}
-
-// The Messages app: a chat that collects name → email → message and sends it through /api/contact.
-function PhoneMessages({ origin, onClose }: { origin: string; onClose: () => void }) {
-  const reduce = useReducedMotion()
-  const closeRef = usePhoneAppFocus(onClose)
-  const threadRef = useRef<HTMLDivElement>(null)
-  const timers = useRef<number[]>([])
-  const [messages, setMessages] = useState<PhoneChatMessage[]>([])
-  const [typing, setTyping] = useState(false)
-  const [step, setStep] = useState<PhoneChatStep>('name')
-  const [draft, setDraft] = useState('')
-  const [contact, setContact] = useState({ name: '', email: '' })
-
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms))
-  }
-
-  // Raj "types" each reply before it appears, a little longer for longer messages.
-  const rajSays = (texts: string[], delay = 350) => {
-    let t = delay
-    texts.forEach((text) => {
-      later(() => setTyping(true), t)
-      t += 650 + Math.min(text.length * 12, 900)
-      later(() => {
-        setTyping(false)
-        setMessages((current) => [...current, { from: 'raj', text }])
-      }, t)
-      t += 150
-    })
-  }
-
-  useEffect(() => {
-    rajSays(['Hey 👋 I’m Raj.', 'What’s your name?'])
-    const pending = timers.current
-    return () => pending.forEach((id) => window.clearTimeout(id))
-    // Greet once per open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Keep the newest message in view (scroll the thread only, never the page).
-  useEffect(() => {
-    const thread = threadRef.current
-    if (thread) thread.scrollTo({ top: thread.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
-  }, [messages, typing, reduce])
-
-  const setLastStatus = (status: PhoneChatMessage['status']) =>
-    setMessages((current) => current.map((m, i) => (i === current.length - 1 ? { ...m, status } : m)))
-
-  const send = async (message: string) => {
-    setStep('sending')
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...contact, message, website: '' }),
-      })
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}))
-        throw new Error(payload.error || 'Something went wrong.')
-      }
-      trackEvent('contact_submit', { location: 'hero_phone' })
-      setLastStatus('delivered')
-      setStep('done')
-      rajSays([`Thanks, ${contact.name.split(' ')[0]}! 🙌`, `I’ll reply to ${contact.email} within a day.`])
-    } catch (error) {
-      setLastStatus('failed')
-      setStep('message')
-      rajSays([
-        `Sorry, that didn’t go through (${error instanceof Error ? error.message : 'unknown error'}).`,
-        `Try sending it again, or email me at ${emailAddress}.`,
-      ])
-    }
-  }
-
-  const handleSubmit = (e?: FormEvent) => {
-    e?.preventDefault()
-    const text = draft.trim()
-    if (!text || typing || step === 'sending' || step === 'done') return
-    setDraft('')
-
-    if (step === 'name') {
-      const name = text.slice(0, 120)
-      setMessages((current) => [...current, { from: 'me', text: name }])
-      setContact((current) => ({ ...current, name }))
-      setStep('email')
-      rajSays([`Nice to meet you, ${name.split(' ')[0]}!`, 'What’s your email, so I can reply?'])
-    } else if (step === 'email') {
-      setMessages((current) => [...current, { from: 'me', text }])
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
-        rajSays(['Hmm, that doesn’t look like an email address. Could you check it?'])
-        return
-      }
-      setContact((current) => ({ ...current, email: text }))
-      setStep('message')
-      rajSays(['Got it.', 'What would you like to build? Tell me a bit about your project.'])
-    } else {
-      const message = text.slice(0, 4000)
-      setMessages((current) => [...current, { from: 'me', text: message, status: 'sending' }])
-      void send(message)
-    }
-  }
-
-  const lastMine = messages.map((m) => m.from).lastIndexOf('me')
-  const locked = step === 'sending' || step === 'done'
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-label="Messages with Raj"
-      {...appZoom(origin, reduce)}
-      className="absolute inset-0 z-10 flex flex-col overflow-hidden bg-white"
-    >
-      {/* Header */}
-      <div className="relative border-b border-black/[0.07] bg-[#f7f7f9]/95 px-3 pb-2 pt-10 text-center">
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close Messages"
-          className="absolute left-2 top-11 flex h-7 w-7 items-center justify-center rounded-full text-accent transition hover:bg-accent/10"
-        >
-          <ChevronLeft size={20} />
-        </button>
-        <span className="relative mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-[0.7rem] font-bold text-background">
-          RJ
-          <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#f7f7f9] bg-online" />
-        </span>
-        <p className="mt-1 text-[0.68rem] font-semibold text-foreground">Raj Javiya</p>
-        <p className="text-[0.55rem] text-muted-foreground">Usually replies within a day</p>
-      </div>
-
-      {/* Thread */}
-      <div ref={threadRef} aria-live="polite" className="no-scrollbar flex-1 space-y-1.5 overflow-y-auto px-3 py-3">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex flex-col ${m.from === 'me' ? 'items-end' : 'items-start'}`}>
-            <motion.p
-              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: reduce ? 0 : 0.2 }}
-              className={`w-fit max-w-[82%] whitespace-pre-line break-words rounded-[1rem] px-3 py-1.5 text-[0.72rem] leading-[1.35] ${
-                m.from === 'me'
-                  ? `origin-bottom-right rounded-br-[0.3rem] text-white ${m.status === 'failed' ? 'bg-destructive/80' : 'bg-accent'}`
-                  : 'origin-bottom-left rounded-bl-[0.3rem] bg-[#e9e9eb] text-foreground'
-              }`}
-            >
-              {m.text}
-            </motion.p>
-            {i === lastMine && m.status ? (
-              <span
-                className={`mt-0.5 pr-1 text-[0.55rem] font-medium ${m.status === 'failed' ? 'text-destructive' : 'text-muted-foreground'}`}
-              >
-                {m.status === 'sending' ? 'Sending…' : m.status === 'delivered' ? 'Delivered' : 'Not delivered'}
-              </span>
-            ) : null}
-          </div>
-        ))}
-        {typing ? (
-          <p
-            aria-label="Raj is typing"
-            className="flex w-fit items-center gap-1 rounded-[1rem] rounded-bl-[0.3rem] bg-[#e9e9eb] px-3 py-2.5"
-          >
-            {[0, 1, 2].map((dot) => (
-              <span
-                key={dot}
-                className="typing-dot h-1 w-1 rounded-full bg-muted-foreground"
-                style={{ animationDelay: `${dot * 0.15}s` }}
-              />
-            ))}
-          </p>
-        ) : null}
-      </div>
-
-      {/* Composer */}
-      <form onSubmit={handleSubmit} className="flex items-end gap-1.5 border-t border-black/[0.07] px-2.5 pb-6 pt-2">
-        <label className="sr-only" htmlFor="phone-chat-input">
-          {phoneChatPlaceholders[step]}
-        </label>
-        <textarea
-          id="phone-chat-input"
-          rows={1}
-          value={draft}
-          disabled={locked}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              handleSubmit()
-            }
-          }}
-          inputMode={step === 'email' ? 'email' : 'text'}
-          autoComplete={step === 'name' ? 'name' : step === 'email' ? 'email' : 'off'}
-          placeholder={phoneChatPlaceholders[step]}
-          className="no-scrollbar max-h-20 min-h-[2rem] flex-1 resize-none rounded-[1rem] border border-black/10 bg-white px-3 py-[0.45rem] text-[16px] leading-[1.2] text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground/70 focus:border-accent disabled:bg-[#f7f7f9] sm:text-[0.75rem]"
-        />
-        <button
-          type="submit"
-          disabled={locked || !draft.trim()}
-          aria-label="Send"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-white transition hover:bg-accent-2 disabled:bg-black/15"
-        >
-          <ArrowUp size={16} strokeWidth={2.5} />
-        </button>
-      </form>
-    </motion.div>
-  )
-}
-
-// The Wallet app: a business card pass with "Add to Contacts" (vCard), share and copy-email.
-function PhoneWallet({ origin, onClose }: { origin: string; onClose: () => void }) {
-  const reduce = useReducedMotion()
-  const closeRef = usePhoneAppFocus(onClose)
-  const [copied, setCopied] = useState<'email' | 'link' | null>(null)
-
-  const flash = (what: 'email' | 'link') => {
-    setCopied(what)
-    window.setTimeout(() => setCopied(null), 1800)
-  }
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(emailAddress)
-      flash('email')
-    } catch {
-      // Clipboard blocked: nothing to do.
-    }
-  }
-
-  // Native share sheet where available (phones), otherwise copy the site link.
-  const share = async () => {
-    trackEvent('wallet_share')
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Raj Javiya — Mobile Developer', text: 'Flutter, Native Android & web developer', url: siteUrl })
-      } catch {
-        // Share sheet dismissed.
-      }
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(siteUrl)
-      flash('link')
-    } catch {
-      // Clipboard blocked: nothing to do.
-    }
-  }
-
-  const stats = [
-    { label: 'Experience', value: '4+ yrs' },
-    { label: 'Apps', value: '15+' },
-    { label: 'Status', value: 'Available' },
-  ]
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-label="Wallet — business card"
-      {...appZoom(origin, reduce)}
-      className="absolute inset-0 z-10 flex flex-col overflow-hidden bg-black text-white"
-    >
-      <div className="flex items-end justify-between px-4 pb-2 pt-11">
-        <p className="text-[1.35rem] font-bold leading-none tracking-[-0.02em]">Wallet</p>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          className="rounded-full px-1 text-[0.78rem] font-semibold text-[#0a84ff] transition hover:text-[#4aa3ff]"
-        >
-          Done
-        </button>
-      </div>
-
-      <div className="no-scrollbar flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-7 pt-1">
-        {/* The pass */}
-        <motion.div
-          initial={reduce ? { opacity: 1 } : { opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={reduce ? { duration: 0 } : { delay: 0.2, type: 'spring', stiffness: 260, damping: 26 }}
-          className="grad-accent-bg relative overflow-hidden rounded-[1rem] p-3.5 shadow-[0_18px_40px_-16px_rgba(47,91,255,0.7)]"
-        >
-          <div aria-hidden className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-white/10" />
-          <div aria-hidden className="absolute -bottom-16 -left-8 h-32 w-32 rounded-full bg-white/[0.07]" />
-
-          <div className="relative flex items-center justify-between">
-            <span className="flex h-7 w-7 items-center justify-center rounded-[0.5rem] bg-white text-[0.6rem] font-bold text-[#101114]">
-              RJ
-            </span>
-            <span className="text-[0.5rem] font-semibold uppercase tracking-[0.14em] text-white/75">Business card</span>
-          </div>
-
-          <p className="relative mt-4 text-[1.05rem] font-bold leading-tight tracking-[-0.01em]">Raj Javiya</p>
-          <p className="relative text-[0.65rem] text-white/80">Senior Mobile Developer · Flutter, Android & Web</p>
-
-          <div className="relative mt-3.5">
-            <p className="text-[0.48rem] font-semibold uppercase tracking-[0.12em] text-white/60">Email</p>
-            <p className="truncate text-[0.72rem] font-semibold">{emailAddress}</p>
-          </div>
-          <dl className="relative mt-2.5 grid grid-cols-3 gap-2">
-            {stats.map((stat) => (
-              <div key={stat.label} className="min-w-0">
-                <dt className="text-[0.48rem] font-semibold uppercase tracking-[0.12em] text-white/60">{stat.label}</dt>
-                <dd className="flex items-center gap-1 truncate text-[0.72rem] font-semibold">
-                  {stat.label === 'Status' ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ade80]" /> : null}
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="relative mt-3.5 border-t border-white/20 pt-2 text-[0.58rem] font-medium text-white/75">{siteHost}</p>
-        </motion.div>
-
-        {/* Actions */}
-        <a
-          href={vcardUrl}
-          onClick={() => trackEvent('vcard_download', { location: 'hero_wallet' })}
-          className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[0.75rem] font-semibold text-[#101114] transition hover:bg-white/90"
-        >
-          <UserPlus size={14} />
-          Add to Contacts
-        </a>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={share}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-[0.72rem] font-semibold transition hover:bg-white/15"
-          >
-            {copied === 'link' ? <Check size={13} className="text-[#4ade80]" /> : <Share2 size={13} />}
-            {copied === 'link' ? 'Link copied' : 'Share'}
-          </button>
-          <button
-            type="button"
-            onClick={copyEmail}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-[0.72rem] font-semibold transition hover:bg-white/15"
-          >
-            {copied === 'email' ? <Check size={13} className="text-[#4ade80]" /> : <Copy size={13} />}
-            {copied === 'email' ? 'Copied' : 'Copy email'}
-          </button>
-        </div>
-        <p className="text-center text-[0.58rem] leading-4 text-white/50">
-          “Add to Contacts” saves my details straight to your phone.
-        </p>
-      </div>
-    </motion.div>
-  )
-}
-
-// Live status-bar clock in Raj's time zone, shown iOS-style without AM/PM. "9:41" until mounted.
-function useIstClock() {
-  const [time, setTime] = useState('9:41')
-
-  useEffect(() => {
-    const tick = () => setTime(formatIstTime().replace(/\s*[AP]M$/i, ''))
-    tick()
-    const timer = window.setInterval(tick, 15000)
-    return () => window.clearInterval(timer)
-  }, [])
-
-  return time
-}
-
-type IslandMessage = { key: string; icon: ReactNode; text: string }
-
-// "now", "5m ago", "3h ago", "2d ago".
-function timeAgo(iso: string) {
-  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60000)
-  if (minutes < 1) return 'now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  return hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`
-}
-
-// Repos are named like "split_ease"; projects have slugs like "splitease".
-const normalizeName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
-
-function activityProject(item: GitHubActivity) {
-  return projects.find((project) => normalizeName(project.slug) === normalizeName(item.repo))
-}
-
-// Dynamic Island: every few seconds it expands with a short live status, then shrinks back.
-// Messages are built after mount (the IST clock would otherwise mismatch the server render).
-// Real GitHub activity is mixed in as live notifications, e.g. "Pushed to SplitEase · 2h ago".
-function useIslandMessage(activity: GitHubActivity[]) {
-  const [message, setMessage] = useState<IslandMessage | null>(null)
-
-  useEffect(() => {
-    const building = projects.find((project) => project.inProgress)
-
-    const activityMessages = activity.map((item) => () => {
-      const project = activityProject(item)
-      return {
-        key: `github-${item.id}`,
-        icon: project ? (
-          <AppIcon project={project} className="h-4 w-4 shrink-0 rounded-[0.3rem]" />
-        ) : (
-          <Github size={11} className="shrink-0" />
-        ),
-        text: `${item.action} ${project?.name ?? item.repo} · ${timeAgo(item.createdAt)}`,
-      }
-    })
-
-    const messages: (() => IslandMessage)[] = [
-      ...activityMessages,
-      ...(building
-        ? [
-            () => ({
-              key: 'building',
-              icon: <AppIcon project={building} className="h-4 w-4 shrink-0 rounded-[0.3rem]" />,
-              text: `Building ${building.name}`,
-            }),
-          ]
-        : []),
-      () => ({
-        key: 'time',
-        icon: <Globe size={11} className="shrink-0 text-[#7aa2ff]" />,
-        text: `${formatIstTime()} IST · replies in a day`,
-      }),
-      () => ({
-        key: 'status',
-        icon: <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-online" />,
-        text: 'Open to new projects',
-      }),
-    ]
-
-    let index = 0
-    let timer: number
-    const show = () => {
-      setMessage(messages[index % messages.length]())
-      index += 1
-      timer = window.setTimeout(() => {
-        setMessage(null)
-        timer = window.setTimeout(show, 2200)
-      }, 3800)
-    }
-    timer = window.setTimeout(show, 2000)
-    return () => window.clearTimeout(timer)
-  }, [activity])
-
-  return message
-}
-
-// Pull down from the top of the hero phone (or tap the Dynamic Island): Raj's real GitHub
-// activity as iOS-style notifications. Swipe up, press Escape or tap × to close.
-function NotificationCenter({
-  activity,
-  onClose,
-  onOpenMessages,
-}: {
-  activity: GitHubActivity[]
-  onClose: () => void
-  onOpenMessages: (from: HTMLElement) => void
-}) {
-  const reduce = useReducedMotion()
-  const closeRef = usePhoneAppFocus(onClose)
-  // Only ever rendered after a tap, so reading the clock here can't cause a hydration mismatch.
-  const time = formatIstTime().replace(/\s*[AP]M$/i, '')
-  const date = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
-
-  const card =
-    'flex w-full items-start gap-2.5 rounded-[1.1rem] bg-white/85 p-2.5 text-left text-[#101114] shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-md transition hover:bg-white'
-  const appear = (i: number) => ({
-    initial: reduce ? { opacity: 1 } : { opacity: 0, y: -12 },
-    animate: { opacity: 1, y: 0 },
-    transition: reduce ? { duration: 0 } : { delay: 0.12 + i * 0.06, type: 'spring' as const, stiffness: 380, damping: 28 },
-  })
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-label="Notification Center"
-      initial={reduce ? { opacity: 0 } : { y: '-100%' }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={reduce ? { opacity: 0 } : { y: '-100%' }}
-      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 34 }}
-      drag={reduce ? false : 'y'}
-      dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={{ top: 0.6, bottom: 0.05 }}
-      onDragEnd={(_, info) => {
-        if (info.offset.y < -50 || info.velocity.y < -400) onClose()
-      }}
-      className="absolute inset-0 z-[25] flex flex-col bg-[#0b0c0f]/55 text-white backdrop-blur-2xl"
-    >
-      <div className="pt-12 text-center">
-        <p className="text-[0.75rem] font-medium text-white/80">{date}</p>
-        <p className="mt-0.5 text-[3.4rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{time}</p>
-      </div>
-
-      <div className="mt-5 flex items-center justify-between px-4">
-        <p className="text-[0.95rem] font-bold tracking-[-0.01em]">Notifications</p>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close Notification Center"
-          className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
-        >
-          <X size={12} strokeWidth={2.75} />
-        </button>
-      </div>
-
-      <ul className="no-scrollbar mt-2.5 flex-1 space-y-2 overflow-y-auto px-3 pb-10">
-        <motion.li {...appear(0)}>
-          <button type="button" onClick={(e) => onOpenMessages(e.currentTarget)} className={card}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.55rem] bg-gradient-to-b from-[#6ee27f] to-[#27b847] text-white">
-              <MessageCircle size={17} fill="currentColor" strokeWidth={1.5} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2 text-[0.58rem] font-medium uppercase tracking-[0.06em] text-black/45">
-                Messages<span className="normal-case tracking-normal">now</span>
-              </span>
-              <span className="block text-[0.72rem] font-semibold">Raj Javiya</span>
-              <span className="block text-[0.66rem] leading-snug text-black/65">
-                Have an app idea? Tap to reply — I usually answer within a day.
-              </span>
-            </span>
-          </button>
-        </motion.li>
-
-        {activity.map((item, i) => {
-          const project = activityProject(item)
-          return (
-            <motion.li key={item.id} {...appear(i + 1)}>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => trackEvent('hero_notification_open', { repo: item.repo })}
-                className={card}
-              >
-                {project ? (
-                  <AppIcon project={project} className="h-8 w-8 shrink-0 rounded-[0.55rem]" />
-                ) : (
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.55rem] bg-[#101114] text-white">
-                    <Github size={16} />
-                  </span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-2 text-[0.58rem] font-medium uppercase tracking-[0.06em] text-black/45">
-                    GitHub<span className="normal-case tracking-normal">{timeAgo(item.createdAt)}</span>
-                  </span>
-                  <span className="block truncate text-[0.72rem] font-semibold">
-                    {item.action} {project?.name ?? item.repo}
-                  </span>
-                  <span className="line-clamp-2 block text-[0.66rem] leading-snug text-black/65">{item.detail}</span>
-                </span>
-              </a>
-            </motion.li>
-          )
-        })}
-
-        {activity.length === 0 ? (
-          <motion.li {...appear(1)} className="pt-3 text-center text-[0.68rem] text-white/60">
-            No older notifications
-          </motion.li>
-        ) : null}
-      </ul>
-
-      <div aria-hidden className="absolute bottom-1.5 left-1/2 h-1 w-24 -translate-x-1/2 rounded-full bg-white/80" />
-    </motion.div>
-  )
-}
-
-// Set once the visitor has unlocked the hero phone, so return visits go straight to the home screen.
-const phoneUnlockedKey = 'phone-unlocked'
-
-// Runs while the HTML is parsed, before first paint: hides the lock screen for returning visitors and
-// reduced-motion users so it never flashes. On the client it renders as text/plain and is ignored.
-const skipLockScript = `{var l=document.getElementById('phone-lock');try{if(l&&(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('${phoneUnlockedKey}')))l.hidden=true}catch(e){}}`
-
-function InlineScript({ html }: { html: string }) {
-  return (
-    <script
-      type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'}
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  )
-}
-
-type LockPhase = 'locked' | 'scanning' | 'unlocked'
-
-// Face ID: brackets pulse while "scanning", then the face turns into a check mark.
-function FaceIdGlyph({ phase }: { phase: LockPhase }) {
-  const reduce = useReducedMotion()
-  const scanning = phase === 'scanning'
-  const done = phase === 'unlocked'
-
-  return (
-    <motion.svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-9 w-9"
-      animate={scanning && !reduce ? { scale: [1, 0.86, 1] } : { scale: 1 }}
-      transition={scanning && !reduce ? { duration: 0.7, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
-    >
-      <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
-      <motion.g
-        initial={false}
-        animate={{ opacity: done ? 0 : 1, scale: done ? 0.6 : 1 }}
-        transition={{ duration: reduce ? 0 : 0.18 }}
-        style={{ transformOrigin: '12px 12px' }}
-      >
-        <path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9 16c1.5 1.2 4.5 1.2 6 0" />
-      </motion.g>
-      <motion.path
-        d="M7.5 12.5l3 3 6-6.5"
-        initial={false}
-        animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
-        transition={{ duration: reduce ? 0 : 0.3, delay: reduce ? 0 : 0.1 }}
-        strokeWidth={2}
-      />
-    </motion.svg>
-  )
-}
-
-// First visit: the hero phone starts on a lock screen. Face ID "scans" and it unlocks by itself after
-// about two seconds — or straight away on a tap or a swipe up. Decorative for assistive tech: focusing
-// anything inside the phone unlocks it (see HeroPhone).
-function LockScreen({
-  phase,
-  clock,
-  activity,
-  onUnlock,
-}: {
-  phase: LockPhase
-  clock: string
-  activity: GitHubActivity[]
-  onUnlock: (method: string) => void
-}) {
-  const reduce = useReducedMotion()
-  // The date and "2h ago" labels depend on the current time, so they're filled in after mount.
-  const [now, setNow] = useState<{ date: string; at: number } | null>(null)
-
-  useEffect(() => {
-    setNow({
-      date: new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Kolkata',
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-      }).format(new Date()),
-      at: Date.now(),
-    })
-  }, [])
-
-  const latest = activity[0]
-  const latestProject = latest ? activityProject(latest) : undefined
-  const card =
-    'flex items-start gap-2 rounded-[1rem] bg-white/70 p-2 text-[#101114] shadow-[0_4px_14px_rgba(0,0,0,0.12)] backdrop-blur-md'
-
-  return (
-    <motion.div
-      id="phone-lock"
-      aria-hidden
-      suppressHydrationWarning
-      onClick={() => onUnlock('tap')}
-      exit={reduce ? { opacity: 0 } : { y: '-100%' }}
-      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 32 }}
-      drag={reduce ? false : 'y'}
-      dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={{ top: 0.7, bottom: 0 }}
-      onDragEnd={(_, info) => {
-        if (info.offset.y < -40 || info.velocity.y < -300) onUnlock('swipe')
-      }}
-      style={{ touchAction: 'none' }}
-      className="phone-wallpaper absolute inset-0 z-[15] flex cursor-pointer select-none flex-col text-white"
-    >
-      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
-
-      <div className="relative flex flex-1 flex-col px-3 pb-9 pt-11">
-        <div className="flex justify-center">
-          {phase === 'unlocked' ? <LockOpen size={15} strokeWidth={2.4} /> : <Lock size={15} strokeWidth={2.4} />}
-        </div>
-        <p className="mt-1.5 h-4 text-center text-[0.75rem] font-medium text-white/85">{now?.date}</p>
-        <p className="text-center text-[4rem] font-semibold leading-none tracking-[-0.04em] tabular-nums [text-shadow:0_2px_12px_rgba(0,0,0,0.15)]">
-          {clock}
-        </p>
-
-        <div className="mt-auto space-y-1.5">
-          {latest ? (
-            <div className={card}>
-              {latestProject ? (
-                <AppIcon project={latestProject} className="h-7 w-7 shrink-0 rounded-[0.5rem]" />
-              ) : (
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.5rem] bg-[#101114] text-white">
-                  <Github size={14} />
-                </span>
-              )}
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-2 text-[0.55rem] font-medium uppercase tracking-[0.06em] text-black/45">
-                  GitHub
-                  <span className="normal-case tracking-normal">{now ? timeAgo(latest.createdAt) : ''}</span>
-                </span>
-                <span className="block truncate text-[0.66rem] font-semibold">
-                  {latest.action} {latestProject?.name ?? latest.repo}
-                </span>
-              </span>
-            </div>
-          ) : null}
-          <div className={card}>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[0.5rem] bg-gradient-to-b from-[#6ee27f] to-[#27b847] text-white">
-              <MessageCircle size={15} fill="currentColor" strokeWidth={1.5} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2 text-[0.55rem] font-medium uppercase tracking-[0.06em] text-black/45">
-                Messages<span className="normal-case tracking-normal">now</span>
-              </span>
-              <span className="block truncate text-[0.66rem] font-semibold">Raj Javiya</span>
-              <span className="block truncate text-[0.62rem] text-black/65">Hey 👋 Unlock to see my apps.</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-5 flex items-end justify-between px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 backdrop-blur-md">
-            <Flashlight size={15} />
-          </span>
-          <span className="flex flex-col items-center gap-1">
-            <AnimatePresence>
-              {phase === 'locked' ? null : (
-                <motion.span
-                  initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.7 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 24 }}
-                >
-                  <FaceIdGlyph phase={phase} />
-                </motion.span>
-              )}
-            </AnimatePresence>
-            <span className="text-[0.62rem] font-medium text-white/85">
-              {phase === 'unlocked' ? 'Unlocked' : 'Swipe up to open'}
-            </span>
-          </span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 backdrop-blur-md">
-            <Camera size={15} />
-          </span>
-        </div>
-      </div>
-    </motion.div>
-  )
-}
-
-// Anything the hero phone can open: a project preview or one of the built-in apps.
-type PhoneApp = Project | 'settings' | 'messages' | 'wallet'
-
-// The hero: a phone home screen where every app icon is a real project.
-function HeroPhone({ activity }: { activity: GitHubActivity[] }) {
-  const reduce = useReducedMotion()
-  const screenRef = useRef<HTMLDivElement>(null)
-  const [launched, setLaunched] = useState<{ app: PhoneApp; origin: string } | null>(null)
-  // Built-in apps have light screens, so the status bar switches to dark text over them.
-  const lightApp = launched?.app === 'settings' || launched?.app === 'messages'
-  const clock = useIstClock()
-  const closeApp = useCallback(() => setLaunched(null), [])
-  const island = useIslandMessage(activity)
-  const [notificationsOpen, setNotificationsOpen] = useState(false)
-  const closeNotifications = useCallback(() => setNotificationsOpen(false), [])
-  const openNotifications = () => {
-    if (notificationsOpen) return
-    setNotificationsOpen(true)
-    trackEvent('hero_notifications_open')
-  }
-
-  // Lock screen: always server-rendered, then skipped before paint for returning visitors and
-  // reduced-motion users (the inline script hides it on a full load; this covers client navigations).
-  const [lockPhase, setLockPhase] = useState<LockPhase>('locked')
-  const [locked, setLocked] = useState(true)
-
-  useLayoutEffect(() => {
-    let skip = Boolean(screenRef.current?.querySelector('#phone-lock[hidden]'))
-    try {
-      skip ||= matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(localStorage.getItem(phoneUnlockedKey))
-    } catch {}
-    if (skip) setLocked(false)
-  }, [])
-
-  const unlockedRef = useRef(false)
-  const unlock = useCallback((method: string) => {
-    if (unlockedRef.current) return
-    unlockedRef.current = true
-    setLockPhase('unlocked')
-    setLocked(false)
-    try {
-      localStorage.setItem(phoneUnlockedKey, '1')
-    } catch {}
-    trackEvent('hero_unlock', { method })
-  }, [])
-
-  // Face ID scans, succeeds, then the lock screen slides away.
-  useEffect(() => {
-    if (!locked) return
-    const timers = [
-      window.setTimeout(() => setLockPhase('scanning'), 700),
-      window.setTimeout(() => setLockPhase('unlocked'), 1600),
-      window.setTimeout(() => unlock('auto'), 2100),
-    ]
-    return () => timers.forEach((timer) => window.clearTimeout(timer))
-  }, [locked, unlock])
-
-  // Jiggle mode: press and hold an icon, then drag icons onto each other to rearrange them.
-  const [jiggle, setJiggle] = useState(false)
-  const [order, setOrder] = useState(() => projects.map((project) => project.slug))
-  const pressTimer = useRef<number | undefined>(undefined)
-  const longPressed = useRef(false)
-  const pressPointerType = useRef('')
-
-  useEffect(() => {
-    if (!jiggle) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setJiggle(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [jiggle])
-
-  const startPress = (e: PointerEvent<HTMLElement>) => {
-    pressPointerType.current = e.pointerType
-    if (jiggle) return
-    longPressed.current = false
-    window.clearTimeout(pressTimer.current)
-    pressTimer.current = window.setTimeout(() => {
-      longPressed.current = true
-      setJiggle(true)
-      navigator.vibrate?.(15)
-      trackEvent('hero_jiggle_mode')
-    }, 500)
-  }
-
-  const cancelPress = () => window.clearTimeout(pressTimer.current)
-
-  // Swap the dragged icon with whichever icon it was dropped on.
-  const handleDrop = (slug: string, point: { x: number; y: number }) => {
-    const target = document
-      .elementsFromPoint(point.x - window.scrollX, point.y - window.scrollY)
-      .map((el) => (el as HTMLElement).closest<HTMLElement>('[data-app-slug]')?.dataset.appSlug)
-      .find((found) => found && found !== slug)
-    if (!target) return
-    setOrder((current) => {
-      const next = [...current]
-      const from = next.indexOf(slug)
-      const to = next.indexOf(target)
-      ;[next[from], next[to]] = [next[to], next[from]]
-      return next
-    })
-  }
-
-  const orderedProjects = order
-    .map((slug) => projects.find((project) => project.slug === slug))
-    .filter((project): project is Project => Boolean(project))
-
-  // Zoom the preview out of the tapped icon's position on the screen.
-  const launchApp = (app: PhoneApp, icon: HTMLElement) => {
-    const screen = screenRef.current?.getBoundingClientRect()
-    const rect = icon.getBoundingClientRect()
-    const origin = screen
-      ? `${((rect.left + rect.width / 2 - screen.left) / screen.width) * 100}% ${((rect.top + rect.width / 2 - screen.top) / screen.height) * 100}%`
-      : '50% 50%'
-    setLaunched({ app, origin })
-    trackEvent('hero_app_open', { project: typeof app === 'string' ? app : app.slug })
-  }
-
-  // Home-screen items pop in once the phone is unlocked.
-  const pop = (i: number) => ({
-    initial: reduce ? { opacity: 1 } : { opacity: 0, scale: 0.6 },
-    // No target while locked: they stay at `initial` until unlock remounts them.
-    animate: locked && !reduce ? undefined : { opacity: 1, scale: 1 },
-    transition: reduce
-      ? { duration: 0 }
-      : { delay: 0.35 + i * 0.05, type: 'spring' as const, stiffness: 420, damping: 22 },
-  })
-
-  return (
-    <div className="relative mx-auto w-full max-w-[18.5rem] sm:max-w-[19.5rem]">
-      <div aria-hidden className="absolute -inset-10 rounded-[5rem] bg-accent/15 blur-3xl" />
-
-      <div className="relative">
-        <div className={`float-slow relative ${jiggle ? '[animation-play-state:paused]' : ''}`}>
-          <div className="rounded-[3.1rem] bg-[#101114] p-2.5 shadow-[0_40px_80px_-30px_rgba(16,17,20,0.55),inset_0_0_0_1.5px_rgba(255,255,255,0.08)]">
-            <div
-              ref={screenRef}
-              onClick={(e) => {
-                if (jiggle && !(e.target as HTMLElement).closest('a, button')) setJiggle(false)
-              }}
-              onFocusCapture={() => {
-                if (locked) unlock('focus')
-              }}
-              className="phone-wallpaper relative aspect-[9/18] overflow-hidden rounded-[2.5rem]"
-            >
-              <AnimatePresence>
-                {locked ? (
-                  <LockScreen key="lock" phase={lockPhase} clock={clock} activity={activity} onUnlock={unlock} />
-                ) : null}
-              </AnimatePresence>
-              {locked ? <InlineScript html={skipLockScript} /> : null}
-
-              {/* Status bar */}
-              <div
-                className={`relative z-20 flex items-center justify-between px-7 pt-3.5 text-[0.72rem] font-semibold transition duration-300 ${lightApp ? 'text-foreground' : 'text-white'} ${island || jiggle ? 'opacity-0' : ''}`}
-              >
-                <span className="tabular-nums">{clock}</span>
-                <span className="flex items-center gap-1">
-                  <SignalHigh size={13} strokeWidth={2.6} />
-                  <Wifi size={13} strokeWidth={2.6} />
-                  <BatteryFull size={16} strokeWidth={2} />
-                </span>
-              </div>
-              <motion.div
-                aria-hidden
-                initial={false}
-                animate={{ width: island ? '14.5rem' : '5.5rem', height: island ? '1.75rem' : '1.4rem' }}
-                transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 30 }}
-                className="absolute left-1/2 top-2.5 z-30 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center justify-center overflow-hidden rounded-full bg-black text-white"
-              >
-                <AnimatePresence mode="wait">
-                  {island ? (
-                    <motion.span
-                      key={island.key}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: reduce ? 0 : 0.2, delay: reduce ? 0 : 0.12 }}
-                      className="flex min-w-0 items-center gap-1.5 whitespace-nowrap px-3 text-[0.62rem] font-semibold"
-                    >
-                      {island.icon}
-                      <span className="truncate">{island.text}</span>
-                    </motion.span>
-                  ) : null}
-                </AnimatePresence>
-              </motion.div>
-
-              {/* Pull down from the top edge (or tap the island) to open the Notification Center */}
-              {jiggle || notificationsOpen || locked ? null : (
-                <motion.button
-                  type="button"
-                  aria-label="Open Notification Center"
-                  aria-haspopup="dialog"
-                  onClick={openNotifications}
-                  onPanEnd={(_, info) => {
-                    if (info.offset.y > 16) openNotifications()
-                  }}
-                  style={{ touchAction: 'none' }}
-                  className="absolute inset-x-0 top-0 z-40 h-9 cursor-pointer"
-                />
-              )}
-
-              {jiggle ? (
-                <button
-                  type="button"
-                  onClick={() => setJiggle(false)}
-                  className="absolute right-4 top-2.5 z-40 h-[1.4rem] rounded-full bg-white/90 px-3 text-[0.68rem] font-semibold text-[#101114] shadow-sm transition hover:bg-white"
-                >
-                  Done
-                </button>
-              ) : null}
-
-              {/* Widget — remounted on unlock so it pops in as on a fresh load */}
-              <motion.div
-                key={locked ? 'widget-locked' : 'widget'}
-                {...pop(0)}
-                className="mx-4 mt-6 rounded-[1.4rem] bg-white/20 p-3.5 text-white ring-1 ring-white/25 backdrop-blur-md"
-              >
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-white/75">Status</p>
-                <p className="mt-1 text-[0.95rem] font-semibold leading-tight">Raj Javiya</p>
-                <p className="text-[0.72rem] text-white/85">Android & Flutter developer</p>
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[0.62rem] font-semibold text-[#101114]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-online" />
-                  Open to new projects
-                </p>
-              </motion.div>
-
-              {/* App grid — each icon launches a preview of that project */}
-              <div key={locked ? 'grid-locked' : 'grid'} className="mt-5 grid grid-cols-4 gap-x-2 gap-y-4 px-4">
-                {orderedProjects.map((project, i) => {
-                  const intro = pop(projects.indexOf(project) + 1)
-                  return (
-                    <motion.a
-                      key={project.slug}
-                      data-app-slug={project.slug}
-                      href={`#app-${project.slug}`}
-                      aria-label={`Open ${project.name}`}
-                      aria-haspopup="dialog"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        if (jiggle || longPressed.current) {
-                          longPressed.current = false
-                          return
-                        }
-                        launchApp(project, e.currentTarget)
-                      }}
-                      onPointerDown={startPress}
-                      onPointerUp={cancelPress}
-                      onPointerLeave={cancelPress}
-                      onPointerCancel={cancelPress}
-                      onContextMenu={(e) => {
-                        if (pressPointerType.current === 'touch') e.preventDefault()
-                      }}
-                      initial={intro.initial}
-                      animate={intro.animate}
-                      transition={{ ...intro.transition, layout: { type: 'spring', stiffness: 500, damping: 35 } }}
-                      layout
-                      drag={jiggle}
-                      dragSnapToOrigin
-                      dragElastic={0.6}
-                      onDragEnd={(_, info) => handleDrop(project.slug, info.point)}
-                      whileTap={reduce || jiggle ? undefined : { scale: 0.88 }}
-                      whileDrag={{ scale: 1.12, zIndex: 10 }}
-                      style={{ touchAction: jiggle ? 'none' : undefined }}
-                      className="group relative flex select-none flex-col items-center gap-1 [-webkit-touch-callout:none] [-webkit-user-drag:none] [&_img]:pointer-events-none"
-                    >
-                      <span
-                        className={`block ${jiggle ? 'jiggle' : ''}`}
-                        style={jiggle ? { animationDelay: `${(i % 3) * -0.09}s` } : undefined}
-                      >
-                        <AppIcon
-                          project={project}
-                          className="h-[3.1rem] w-[3.1rem] rounded-[0.9rem] shadow-[0_4px_10px_rgba(0,0,0,0.18)] transition group-hover:-translate-y-0.5"
-                        />
-                      </span>
-                      <span className="w-full truncate text-center text-[0.6rem] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
-                        {project.homeLabel}
-                      </span>
-                    </motion.a>
-                  )
-                })}
-                <motion.a
-                  href={resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Open resume (PDF)"
-                  onClick={(e) => {
-                    if (jiggle) {
-                      e.preventDefault()
-                      return
-                    }
-                    trackEvent('resume_open', { location: 'hero_phone' })
-                  }}
-                  {...pop(projects.length + 1)}
-                  layout
-                  whileTap={reduce || jiggle ? undefined : { scale: 0.88 }}
-                  className="group flex flex-col items-center gap-1"
-                >
-                  <span
-                    className={`flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-[0.9rem] bg-white text-[#101114] shadow-[0_4px_10px_rgba(0,0,0,0.18)] transition group-hover:-translate-y-0.5 ${jiggle ? 'jiggle' : ''}`}
-                    style={jiggle ? { animationDelay: '-0.18s' } : undefined}
-                  >
-                    <FileText size={22} />
-                  </span>
-                  <span className="text-[0.6rem] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
-                    Resume
-                  </span>
-                </motion.a>
-                <motion.button
-                  type="button"
-                  aria-label="Open Settings"
-                  aria-haspopup="dialog"
-                  onClick={(e) => {
-                    if (!jiggle) launchApp('settings', e.currentTarget)
-                  }}
-                  {...pop(projects.length + 2)}
-                  layout
-                  whileTap={reduce || jiggle ? undefined : { scale: 0.88 }}
-                  className="group flex flex-col items-center gap-1"
-                >
-                  <span
-                    className={`flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-[0.9rem] bg-gradient-to-b from-[#a1a1a6] to-[#636366] text-white shadow-[0_4px_10px_rgba(0,0,0,0.18)] transition group-hover:-translate-y-0.5 ${jiggle ? 'jiggle' : ''}`}
-                    style={jiggle ? { animationDelay: '-0.05s' } : undefined}
-                  >
-                    <SettingsIcon size={24} strokeWidth={1.75} />
-                  </span>
-                  <span className="text-[0.6rem] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
-                    Settings
-                  </span>
-                </motion.button>
-                <motion.button
-                  type="button"
-                  aria-label="Open Messages"
-                  aria-haspopup="dialog"
-                  onClick={(e) => {
-                    if (!jiggle) launchApp('messages', e.currentTarget)
-                  }}
-                  {...pop(projects.length + 3)}
-                  layout
-                  whileTap={reduce || jiggle ? undefined : { scale: 0.88 }}
-                  className="group flex flex-col items-center gap-1"
-                >
-                  <span
-                    className={`flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-[0.9rem] bg-gradient-to-b from-[#6ee27f] to-[#27b847] text-white shadow-[0_4px_10px_rgba(0,0,0,0.18)] transition group-hover:-translate-y-0.5 ${jiggle ? 'jiggle' : ''}`}
-                    style={jiggle ? { animationDelay: '-0.12s' } : undefined}
-                  >
-                    <MessageCircle size={25} fill="currentColor" strokeWidth={1.5} />
-                  </span>
-                  <span className="text-[0.6rem] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
-                    Messages
-                  </span>
-                </motion.button>
-                <motion.button
-                  type="button"
-                  aria-label="Open Wallet — business card"
-                  aria-haspopup="dialog"
-                  onClick={(e) => {
-                    if (!jiggle) launchApp('wallet', e.currentTarget)
-                  }}
-                  {...pop(projects.length + 4)}
-                  layout
-                  whileTap={reduce || jiggle ? undefined : { scale: 0.88 }}
-                  className="group flex flex-col items-center gap-1"
-                >
-                  <span
-                    className={`relative flex h-[3.1rem] w-[3.1rem] items-center justify-center overflow-hidden rounded-[0.9rem] bg-gradient-to-b from-[#2a2b30] to-[#0b0c0f] text-white shadow-[0_4px_10px_rgba(0,0,0,0.18)] transition group-hover:-translate-y-0.5 ${jiggle ? 'jiggle' : ''}`}
-                    style={jiggle ? { animationDelay: '-0.2s' } : undefined}
-                  >
-                    <Wallet size={23} strokeWidth={1.75} />
-                  </span>
-                  <span className="text-[0.6rem] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
-                    Wallet
-                  </span>
-                </motion.button>
-              </div>
-
-              {/* Dock */}
-              <div className="absolute inset-x-3 bottom-5 grid grid-cols-4 gap-2 rounded-[1.6rem] bg-white/25 p-2.5 ring-1 ring-white/25 backdrop-blur-md">
-                {socialLinks.map((item) => {
-                  const Icon = item.icon
-                  const external = !item.href.startsWith('mailto:')
-                  return (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      target={external ? '_blank' : undefined}
-                      rel={external ? 'noreferrer' : undefined}
-                      aria-label={item.label}
-                      className="mx-auto flex h-[2.9rem] w-[2.9rem] items-center justify-center rounded-[0.85rem] text-white shadow-[0_4px_10px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5"
-                      style={{ background: item.tile }}
-                    >
-                      <Icon size={20} />
-                    </a>
-                  )
-                })}
-              </div>
-
-              <AnimatePresence>
-                {launched?.app === 'settings' ? (
-                  <PhoneSettings key="settings" origin={launched.origin} onClose={closeApp} />
-                ) : launched?.app === 'messages' ? (
-                  <PhoneMessages key="messages" origin={launched.origin} onClose={closeApp} />
-                ) : launched?.app === 'wallet' ? (
-                  <PhoneWallet key="wallet" origin={launched.origin} onClose={closeApp} />
-                ) : launched ? (
-                  <PhoneAppPreview
-                    key={launched.app.slug}
-                    project={launched.app}
-                    origin={launched.origin}
-                    onClose={closeApp}
-                  />
-                ) : null}
-              </AnimatePresence>
-
-              <AnimatePresence>
-                {notificationsOpen ? (
-                  <NotificationCenter
-                    activity={activity}
-                    onClose={closeNotifications}
-                    onOpenMessages={(from) => {
-                      setNotificationsOpen(false)
-                      launchApp('messages', from)
-                    }}
-                  />
-                ) : null}
-              </AnimatePresence>
-
-              <div
-                aria-hidden
-                className={`absolute bottom-1.5 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full transition-colors ${launched ? 'bg-foreground/70' : 'bg-white/80'}`}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <p className="mt-5 text-center text-xs text-muted-foreground">
-        {locked
-          ? 'Swipe up or tap to unlock'
-          : jiggle
-            ? 'Drag icons to rearrange · tap Done when finished'
-            : 'Tap an app · pull down from the top for notifications · hold to rearrange'}
-      </p>
-    </div>
-  )
-}
-
 // Counts a stat like "10K+" or "4.8★" up from zero the first time it scrolls into view.
 function CountUp({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -2101,20 +602,20 @@ function Spotlight({ items, onClose }: { items: SpotlightItem[]; onClose: () => 
                         aria-selected={selected}
                         onMouseMove={() => setActive(index)}
                         onClick={() => select(item)}
-                        className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 ${selected ? 'bg-accent text-white' : 'text-foreground'}`}
+                        className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 ${selected ? 'bg-accent text-accent-foreground' : 'text-foreground'}`}
                       >
                         {item.project ? (
                           <AppIcon project={item.project} className="h-8 w-8 shrink-0 rounded-[0.55rem]" />
                         ) : (
                           <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.55rem] ${selected ? 'bg-white/20' : 'bg-secondary'}`}
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.55rem] ${selected ? 'bg-black/10' : 'bg-secondary'}`}
                           >
                             <Icon size={16} />
                           </span>
                         )}
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[0.95rem] font-semibold">{item.label}</span>
-                          <span className={`block truncate text-xs ${selected ? 'text-white/75' : 'text-muted-foreground'}`}>
+                          <span className={`block truncate text-xs ${selected ? 'text-accent-foreground/70' : 'text-muted-foreground'}`}>
                             {item.hint}
                           </span>
                         </span>
@@ -2137,7 +638,6 @@ function Spotlight({ items, onClose }: { items: SpotlightItem[]; onClose: () => 
     </motion.div>
   )
 }
-
 function GalleryModal({
   images,
   startIndex,
@@ -2387,7 +887,7 @@ function AppListing({ project }: { project: Project }) {
 
         {/* Screenshots */}
         {project.mockups ? (
-          <div className="border-y border-border bg-[#efefea] py-5">
+          <div className="border-y border-border bg-secondary py-5">
             <p className="px-5 pb-3 text-sm font-semibold text-foreground sm:px-8">
               {project.mockupCaptions ? 'Workflow' : 'Screenshots'}
               <span className="ml-2 font-normal text-muted-foreground">· swipe or tap to enlarge</span>
@@ -2526,240 +1026,194 @@ function AppSheet({ project, onClose }: { project: Project; onClose: () => void 
   )
 }
 
-// Carousel card: a cover (phone screenshot, desktop screenshot, or big icon) over the app's name.
-function AppCard({ project, onOpen }: { project: Project; onOpen: (slug: string) => void }) {
-  const cover = project.mockups?.[0]
-
+function Heading({ eyebrow, children, center = false }: { eyebrow: string; children: ReactNode; center?: boolean }) {
   return (
-    <button
-      id={`app-${project.slug}`}
-      type="button"
-      onClick={() => onOpen(project.slug)}
-      aria-haspopup="dialog"
-      aria-label={`Open ${project.name}`}
-      className="group surface-card-strong flex w-[78vw] max-w-[20rem] shrink-0 snap-start scroll-mt-24 flex-col overflow-hidden text-left transition duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-[20rem]"
-    >
-      <div
-        className="relative h-60 w-full overflow-hidden"
-        style={{ background: `linear-gradient(160deg, ${project.accent}1f, ${project.accent}52)` }}
-      >
-        {cover && project.landscapeMockups ? (
-          <img
-            src={cover}
-            alt=""
-            loading="lazy"
-            className="absolute left-5 top-7 aspect-[16/10] w-[calc(100%-2.5rem)] rounded-lg object-cover object-top shadow-[0_12px_32px_-12px_rgba(16,17,20,0.45)] transition duration-500 group-hover:-translate-y-1.5 motion-reduce:transition-none"
-          />
-        ) : cover ? (
-          <img
-            src={cover}
-            alt=""
-            loading="lazy"
-            className="absolute left-1/2 top-7 w-[52%] -translate-x-1/2 rounded-[1.35rem] shadow-[0_16px_36px_-14px_rgba(16,17,20,0.5)] transition duration-500 group-hover:-translate-y-[calc(0.375rem)] motion-reduce:transition-none"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <AppIcon
-              project={project}
-              className="h-24 w-24 rounded-[1.6rem] shadow-[0_16px_36px_-14px_rgba(16,17,20,0.5)] transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
-            />
-          </div>
-        )}
-        {project.inProgress ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#b45309] backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
-            In development
-          </span>
-        ) : null}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 border-t border-border p-4">
-        <div className="flex items-center gap-3">
-          <AppIcon project={project} className="h-11 w-11 shrink-0 rounded-[0.8rem]" />
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate text-base font-bold tracking-[-0.01em] text-foreground">{project.name}</h3>
-            <p className="truncate text-sm text-muted-foreground">{project.category}</p>
-          </div>
-          <span className="shrink-0 rounded-full bg-accent/10 px-3.5 py-1 text-sm font-bold text-accent transition group-hover:bg-accent/15">
-            View
-          </span>
-        </div>
-        <p className="line-clamp-2 text-sm leading-6 text-foreground/70">{project.description}</p>
-      </div>
-    </button>
+    <Reveal className={center ? 'text-center' : ''}>
+      <p className="section-kicker">{eyebrow}</p>
+      <h2 className={`section-title mt-4 ${center ? 'mx-auto' : ''}`}>{children}</h2>
+    </Reveal>
   )
 }
 
-// One swipeable row of app cards, with arrow buttons on desktop and position dots.
-function AppCarousel({ onOpen }: { onOpen: (slug: string) => void }) {
-  const railRef = useRef<HTMLDivElement>(null)
-  const [active, setActive] = useState(0)
-  const [atStart, setAtStart] = useState(true)
-  const [atEnd, setAtEnd] = useState(false)
-  const reduceMotion = useReducedMotion()
-
-  const cards = () => Array.from(railRef.current?.children ?? []) as HTMLElement[]
-  // Where a snapped card's left edge sits: the rail's edge plus its scroll padding.
-  const snapLine = (rail: HTMLElement) =>
-    rail.getBoundingClientRect().left + (parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0)
-
-  const sync = useCallback(() => {
-    const rail = railRef.current
-    if (!rail) return
-    const left = rail.scrollLeft
-    const line = snapLine(rail)
-    const offsets = cards().map((card) => Math.abs(card.getBoundingClientRect().left - line))
-    const nearest = offsets.indexOf(Math.min(...offsets))
-    const end = left + rail.clientWidth >= rail.scrollWidth - 4
-    setActive(end ? projects.length - 1 : nearest)
-    setAtStart(left <= 4)
-    setAtEnd(end)
-  }, [])
+// Raj's local time; filled in after mount because it differs from the server render.
+function LocalTime() {
+  const [time, setTime] = useState('—')
 
   useEffect(() => {
-    sync()
-    window.addEventListener('resize', sync)
-    return () => window.removeEventListener('resize', sync)
-  }, [sync])
+    const tick = () =>
+      setTime(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(new Date()))
+    tick()
+    const timer = window.setInterval(tick, 15000)
+    return () => window.clearInterval(timer)
+  }, [])
 
-  const scrollToCard = (index: number) => {
-    const rail = railRef.current
-    const card = cards()[Math.max(0, Math.min(projects.length - 1, index))]
-    if (!rail || !card) return
-    rail.scrollBy({
-      left: card.getBoundingClientRect().left - snapLine(rail),
-      behavior: reduceMotion ? 'auto' : 'smooth',
-    })
-  }
+  return <span className="tabular-nums">{time}</span>
+}
 
-  // Arrows step from the card at the rail's left edge, not from the highlighted dot: at the end of
-  // the rail the dot is on the last app while several earlier cards are still on screen.
-  const step = (direction: 1 | -1) => {
-    const rail = railRef.current
-    if (!rail) return
-    const line = snapLine(rail)
-    const offsets = cards().map((card) => card.getBoundingClientRect().left - line)
-    const index =
-      direction === 1
-        ? offsets.findIndex((offset) => offset > 4)
-        : offsets.map((offset) => offset < -4).lastIndexOf(true)
-    if (index !== -1) scrollToCard(index)
-  }
-
-  const arrowClass =
-    'flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary disabled:pointer-events-none disabled:opacity-35'
-
+function ScreenWall() {
   return (
-    <div>
-      <div className="mb-4 hidden justify-end gap-2 sm:flex">
-        <button type="button" onClick={() => step(-1)} disabled={atStart} aria-label="Previous apps" className={arrowClass}>
-          <ChevronLeft size={18} />
-        </button>
-        <button type="button" onClick={() => step(1)} disabled={atEnd} aria-label="More apps" className={arrowClass}>
-          <ChevronRight size={18} />
-        </button>
-      </div>
-
-      {/* Bleeds to the screen edge on phones so the next card peeks in. */}
-      <div
-        ref={railRef}
-        onScroll={sync}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 sm:mx-0 sm:scroll-px-0 sm:px-0"
-      >
-        {projects.map((project) => (
-          <AppCard key={project.slug} project={project} onOpen={onOpen} />
-        ))}
-      </div>
-
-      <div className="mt-3 flex justify-center gap-1.5">
-        {projects.map((project, i) => (
-          <button
-            key={project.slug}
-            type="button"
-            onClick={() => scrollToCard(i)}
-            aria-label={`Scroll to ${project.name}`}
-            aria-current={i === active}
-            className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === active ? 'w-5 bg-foreground' : 'w-1.5 bg-foreground/20 hover:bg-foreground/40'}`}
-          />
+    <div aria-hidden className="screen-wall">
+      <div className="screen-wall-tilt">
+        {wall.map((column, i) => (
+          <div key={i} className="screen-column" style={{ animationDuration: `${38 + i * 9}s`, animationDirection: i === 1 ? 'reverse' : 'normal' }}>
+            {[...column, ...column].map((src, n) => (
+              <img key={`${src}-${n}`} src={`/projects/${src}.webp`} alt="" className="mb-5 w-full rounded-[1.4rem] shadow-[0_18px_40px_-20px_rgba(13,31,24,0.35)] ring-1 ring-black/5" />
+            ))}
+          </div>
         ))}
       </div>
     </div>
   )
 }
 
-const skillLevelBars: Record<SkillLevel, number> = {
-  Expert: 4,
-  Proficient: 3,
-  Familiar: 2,
-}
-
-// Proficiency drawn as phone signal bars.
-function SignalMeter({ level, color }: { level: SkillLevel; color: string }) {
-  const filled = skillLevelBars[level]
+// What the sticky phone shows for a project: its screenshots, or its icon when there are none.
+function DeviceScreen({ project }: { project: Project }) {
+  const shot = project.mockups?.[project.landscapeMockups ? 1 : 0]
+  if (shot && !project.landscapeMockups) return <img src={shot} alt="" className="h-full w-full object-cover object-top" />
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-2.5 pr-3 text-xs font-semibold text-foreground">
-      <span aria-hidden className="flex h-3.5 items-end gap-[2px]">
-        {[1, 2, 3, 4].map((bar) => (
-          <span
-            key={bar}
-            className="w-[3px] rounded-full"
-            style={{ height: `${bar * 25}%`, background: bar <= filled ? color : 'rgba(16,17,20,0.14)' }}
-          />
-        ))}
-      </span>
-      {level}
-    </span>
+    <div className="flex h-full flex-col items-center justify-center gap-5 p-4 text-center" style={{ background: `linear-gradient(160deg, ${project.accent}55, var(--card) 70%)` }}>
+      {shot ? (
+        <img src={shot} alt="" className="w-full rounded-lg shadow-2xl" />
+      ) : (
+        <AppIcon project={project} className="h-28 w-28 rounded-[1.8rem]" />
+      )}
+      <p className="font-[family:var(--font-heading)] text-2xl font-bold">{project.name}</p>
+      <p className="text-sm text-muted-foreground">{project.category}</p>
+    </div>
   )
 }
 
-type SkillCardVariant = 'featured' | 'compact'
+// Scrolling through the project list swaps the screen on a phone that stays put.
+function Showcase({ onOpen }: { onOpen: (slug: string) => void }) {
+  const [active, setActive] = useState(0)
+  const listRef = useRef<HTMLOListElement>(null)
+  const reduce = useReducedMotion()
 
-function SkillCard({ group, variant }: { group: SkillGroup; variant: SkillCardVariant }) {
-  const Icon = group.icon
-  const featured = variant === 'featured'
+  useEffect(() => {
+    const items = Array.from(listRef.current?.children ?? [])
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(items.indexOf(e.target))),
+      { rootMargin: '-48% 0px -48% 0px' }
+    )
+    items.forEach((item) => observer.observe(item))
+    return () => observer.disconnect()
+  }, [])
+
+  const current = projects[active] ?? projects[0]
 
   return (
-    <div
-      className="group/skill relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(16,17,20,0.25)] sm:p-7"
-      style={{ backgroundImage: `linear-gradient(160deg, ${group.color}${featured ? '17' : '0d'} 0%, transparent ${featured ? '60%' : '45%'})` }}
-    >
-      {/* Oversized watermark icon */}
-      <Icon
-        aria-hidden
-        strokeWidth={1.25}
-        className={`pointer-events-none absolute transition duration-500 group-hover/skill:rotate-[-8deg] group-hover/skill:scale-110 ${featured ? '-bottom-10 -right-8 h-48 w-48 sm:h-56 sm:w-56' : '-bottom-6 -right-6 h-32 w-32'}`}
-        style={{ color: group.color, opacity: featured ? 0.08 : 0.06 }}
-      />
+    <div className="mt-10 lg:grid lg:grid-cols-[1fr_24rem] lg:gap-16">
+      <ol ref={listRef}>
+        {projects.map((project, i) => (
+          <li
+            key={project.slug}
+            id={`app-${project.slug}`}
+            className={`flex scroll-mt-24 flex-col justify-center border-b border-border py-14 transition-opacity duration-500 lg:min-h-[72vh] lg:border-0 ${i === active ? '' : 'lg:opacity-25'}`}
+          >
+            <div className="flex items-center gap-4">
+              <AppIcon project={project} className="h-14 w-14 shrink-0 rounded-2xl" />
+              <p className="text-sm text-muted-foreground">
+                {project.category}
+                <br />
+                {project.platform} · {project.type}
+              </p>
+            </div>
+            <h3 className="mt-6 font-[family:var(--font-heading)] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-none tracking-[-0.045em]">
+              {project.name}
+            </h3>
+            <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">{project.impact}</p>
+            <ul aria-label="Tech stack" className="mt-6 flex flex-wrap gap-2">
+              {project.tags.slice(0, 5).map((tag) => (
+                <li key={tag} className="rounded-full border border-border px-3 py-1 text-xs font-medium">
+                  {tag}
+                </li>
+              ))}
+            </ul>
 
-      <div className="relative flex h-full flex-col">
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <span
-              className={`flex shrink-0 items-center justify-center text-white ${featured ? 'h-14 w-14 rounded-[1.1rem]' : 'h-11 w-11 rounded-[0.8rem]'}`}
-              style={{ background: group.color, boxShadow: `0 10px 24px -8px ${group.color}99` }}
-            >
-              <Icon size={featured ? 26 : 20} />
-            </span>
-            <SignalMeter level={group.level} color={group.color} />
+            {project.mockups ? (
+              <div className="no-scrollbar mt-8 flex gap-3 overflow-x-auto lg:hidden">
+                {project.mockups.slice(0, 4).map((src) => (
+                  <img key={src} src={src} alt="" loading="lazy" className={`rounded-2xl ${project.landscapeMockups ? 'h-44' : 'h-80'} w-auto`} />
+                ))}
+              </div>
+            ) : null}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={() => onOpen(project.slug)} aria-haspopup="dialog" aria-label={`Explore ${project.name}`} className={btnPrimary}>
+                Explore
+                <ArrowUpRight size={16} />
+              </button>
+              {hasCaseStudy(project.slug) ? (
+                <Link href={`/projects/${project.slug}`} onClick={() => trackEvent('case_study_open', { project: project.slug })} className={btnSecondary}>
+                  Case study
+                </Link>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div aria-hidden className="hidden lg:block">
+        <div className="sticky top-0 flex h-screen items-center justify-center">
+          <div
+            className="absolute h-96 w-96 rounded-full opacity-35 blur-[100px] transition-colors duration-700"
+            style={{ background: current.accent }}
+          />
+          <div className="relative aspect-[9/19.2] h-[min(44rem,82vh)] rounded-[3.2rem] border border-black/10 bg-[#0d1f18] p-2.5 shadow-[0_60px_120px_-40px_rgba(13,31,24,0.55)]">
+            <div className="relative h-full overflow-hidden rounded-[2.6rem] bg-background">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={current.slug}
+                  className="absolute inset-0"
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <DeviceScreen project={current} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
-
-          <h3 className={`mt-5 font-bold tracking-[-0.02em] text-foreground ${featured ? 'text-2xl sm:text-[1.75rem]' : 'text-xl'}`}>
-            {group.title}
-          </h3>
-          <p className={`mt-1.5 text-muted-foreground ${featured ? 'text-base leading-7' : 'text-[0.95rem] leading-6'}`}>
-            {group.description}
-          </p>
         </div>
+      </div>
+    </div>
+  )
+}
 
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {group.skills.map((skill) => (
+function SkillTabs() {
+  const [active, setActive] = useState(0)
+  const group = skillGroups[active]
+
+  return (
+    <div className="mt-12 grid gap-8 lg:grid-cols-[18rem_1fr]">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">
+        {skillGroups.map((item, i) => (
+          <button
+            key={item.title}
+            type="button"
+            aria-pressed={i === active}
+            onClick={() => setActive(i)}
+            className={`shrink-0 rounded-full px-5 py-3 text-left text-sm font-semibold transition lg:rounded-2xl lg:py-4 lg:text-base ${i === active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite" className="surface-card min-h-[22rem] p-7 sm:p-12">
+        <p className="text-muted-foreground">
+          {group.description} <span className="text-accent">{group.level}.</span>
+        </p>
+        <ul key={group.title} className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-3">
+          {group.skills.map((skill, i) => (
             <li
               key={skill}
-              className={`rounded-full border font-medium text-foreground/90 ${featured ? 'px-3.5 py-1.5 text-[0.9rem]' : 'px-3 py-1 text-[0.85rem]'}`}
-              style={{ background: `${group.color}0f`, borderColor: `${group.color}2e` }}
+              className="rise font-[family:var(--font-heading)] text-2xl font-semibold tracking-[-0.03em] sm:text-4xl"
+              style={{ animationDelay: `${i * 0.04}s` }}
             >
               {skill}
+              <span className="text-accent">.</span>
             </li>
           ))}
         </ul>
@@ -2768,96 +1222,43 @@ function SkillCard({ group, variant }: { group: SkillGroup; variant: SkillCardVa
   )
 }
 
-const promoStorageKey = 'pocket-score-banner-closed'
-
-// Compact promo for my own app, above the top bar. Closing it is remembered on this device.
-function PocketScoreBanner() {
-  const [open, setOpen] = useState(true)
-  const project = projects.find((item) => item.slug === 'pocket-score')
-  const playUrl = project?.links.find((link) => link.label === 'Google Play')?.href
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(promoStorageKey)) setOpen(false)
-    } catch {
-      // Storage can be blocked; the banner then just stays until closed.
-    }
-  }, [])
-
-  // The fixed header is taller while the banner shows, so anchor jumps need the extra room.
-  useEffect(() => {
-    if (!open) return
-    document.documentElement.style.scrollPaddingTop = '5rem'
-    return () => {
-      document.documentElement.style.scrollPaddingTop = ''
-    }
-  }, [open])
-
-  if (!open || !project || !playUrl) return null
-
-  const close = () => {
-    setOpen(false)
-    try {
-      localStorage.setItem(promoStorageKey, '1')
-    } catch {}
-  }
+function Journey() {
+  const [active, setActive] = useState(0)
+  const item = experiences[active]
 
   return (
-    <aside
-      data-promo
-      aria-label={`Download ${project.name}`}
-      className="relative h-20 overflow-hidden bg-gradient-to-br from-[#047857] to-[#043d2e] text-white"
-    >
-      <div aria-hidden className="absolute -right-6 -top-24 h-52 w-52 rounded-full border-[22px] border-white/[0.07]" />
-      <div className="shell relative flex h-full items-center gap-3 sm:gap-4">
-        <AppIcon project={project} className="h-12 w-12 shrink-0 rounded-[0.8rem] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.5)]" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate font-mono text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[#fcd34d]">
-            <span className="sm:hidden">On Google Play</span>
-            <span className="hidden sm:inline">My app · Now on Google Play</span>
-          </p>
-          <p className="mt-0.5 truncate text-base font-bold tracking-[-0.01em] sm:text-lg">
-            <span className="hidden sm:inline">Score your cricket with </span>
-            {project.name}
-          </p>
-          <p className="hidden truncate text-xs text-white/80 sm:block">
-            Ball-by-ball scoring, live scores, groups and leaderboards. No ads.
-          </p>
-        </div>
-        <a
-          href={playUrl}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => trackEvent('app_download_click', { location: 'top_banner', app: project.slug })}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-bold text-[#064e3b] transition hover:bg-white/90"
-        >
-          <Play size={13} fill="currentColor" />
-          <span className="hidden sm:inline">Get it on Google Play</span>
-          <span className="sm:hidden">Get app</span>
-        </a>
-        {/* Store screenshots peeking up from the bottom edge on wider screens. */}
-        <div aria-hidden className="relative hidden h-full w-28 shrink-0 md:block">
-          {project.mockups?.slice(1, 3).map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt=""
-              className={`absolute w-12 rounded-md shadow-[0_8px_18px_-8px_rgba(0,0,0,0.6)] ${i === 0 ? 'left-2 top-3 -rotate-6' : 'left-[3.4rem] top-2 rotate-6'}`}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close banner"
-          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          <X size={16} />
-        </button>
+    <div className="mt-12">
+      <div className="grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3">
+        {experiences.map((entry, i) => (
+          <button
+            key={entry.version}
+            type="button"
+            aria-pressed={i === active}
+            onClick={() => setActive(i)}
+            className={`p-6 text-left transition ${i === active ? 'bg-secondary' : 'bg-background hover:bg-card'}`}
+          >
+            <span className={`block h-1 w-10 rounded-full ${i === active ? 'bg-accent' : 'bg-border'}`} />
+            <span className="mt-4 block text-sm text-muted-foreground">{entry.duration}</span>
+            <span className="mt-1 block font-[family:var(--font-heading)] text-lg font-bold">{entry.role}</span>
+            <span className="block text-sm text-muted-foreground">{entry.company}</span>
+          </button>
+        ))}
       </div>
-    </aside>
+      <div aria-live="polite" className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.3fr]">
+        <p className="font-[family:var(--font-serif)] text-3xl italic leading-snug sm:text-4xl">{item.summary}</p>
+        <ul className="divide-y divide-border">
+          {item.bullets.map((bullet) => (
+            <li key={bullet} className="flex gap-4 py-4 leading-7 text-muted-foreground">
+              <Check size={18} className="mt-1 shrink-0 text-accent" />
+              {bullet}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }
+
 
 export default function PortfolioHome({
   repos = [],
@@ -2889,15 +1290,9 @@ export default function PortfolioHome({
   }, [])
   const [modKey, setModKey] = useState('⌘')
   const closeSpotlight = useCallback(() => setSpotlightOpen(false), [])
-  const chatRef = useRef<HTMLDivElement>(null)
-  const chatInView = useInView(chatRef, { once: true, amount: 0.5 })
-  // All bubbles render on the server; after mount they replay one by one with a typing indicator.
-  const [shownBubbles, setShownBubbles] = useState(chatBubbles.length)
-  const [typing, setTyping] = useState(false)
-  const [sentMessage, setSentMessage] = useState<string | null>(null)
   const [requestedService, setRequestedService] = useState<string | null>(null)
   const messageRef = useRef<HTMLTextAreaElement>(null)
-  const [activeTab, setActiveTab] = useState('home')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [copiedEmail, setCopiedEmail] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -2910,22 +1305,6 @@ export default function PortfolioHome({
     website: '',
   })
 
-  useEffect(() => {
-    const observers = Object.keys(sectionToTab).map((id) => {
-      const el = document.getElementById(id)
-      if (!el) return null
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveTab(sectionToTab[id])
-        },
-        { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
-      )
-      observer.observe(el)
-      return observer
-    })
-    return () => observers.forEach((o) => o?.disconnect())
-  }, [])
-
   // ⌘K / Ctrl+K toggles Spotlight; "/" opens it when not typing in a field.
   useEffect(() => {
     if (!/Mac|iPhone|iPad/i.test(navigator.userAgent)) setModKey('Ctrl ')
@@ -2936,7 +1315,7 @@ export default function PortfolioHome({
         return
       }
       const target = e.target as HTMLElement | null
-      if (e.key === '/' && !target?.closest('input, textarea, [contenteditable="true"]')) {
+      if (e.key === '/' && !(target instanceof Element && target.closest('input, textarea, [contenteditable="true"]'))) {
         e.preventDefault()
         setSpotlightOpen(true)
       }
@@ -2944,23 +1323,6 @@ export default function PortfolioHome({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-
-  useEffect(() => {
-    setShownBubbles(reduceMotion ? chatBubbles.length : 0)
-  }, [reduceMotion])
-
-  useEffect(() => {
-    if (!chatInView || shownBubbles >= chatBubbles.length) return
-    const startTyping = window.setTimeout(() => setTyping(true), 250)
-    const showBubble = window.setTimeout(() => {
-      setTyping(false)
-      setShownBubbles((n) => n + 1)
-    }, 1150)
-    return () => {
-      window.clearTimeout(startTyping)
-      window.clearTimeout(showBubble)
-    }
-  }, [chatInView, shownBubbles])
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target
@@ -3020,7 +1382,6 @@ export default function PortfolioHome({
       }
 
       trackEvent('contact_submit', { location: 'contact_form' })
-      setSentMessage(formData.message.trim())
       setSubmitted(true)
       setFormData({ name: '', email: '', message: '', website: '' })
       window.setTimeout(() => setSubmitted(false), 4000)
@@ -3156,836 +1517,357 @@ export default function PortfolioHome({
         })
       ),
   ]
+  const playUrl = projects.find((p) => p.slug === 'pocket-score')?.links.find((l) => l.label === 'Google Play')?.href
+  const tile = 'surface-card p-7'
 
   return (
-    <div className="group/page relative overflow-x-hidden">
-      <a
-        href="#main-content"
-        className="sr-only z-[210] rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-      >
+    <div className="relative overflow-x-clip">
+      <a href="#main-content" className="sr-only z-[210] rounded-full bg-accent px-5 py-3 text-sm font-medium text-accent-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
 
-      <AnimatePresence>
-        {spotlightOpen ? <Spotlight items={spotlightItems} onClose={closeSpotlight} /> : null}
-      </AnimatePresence>
+      <AnimatePresence>{spotlightOpen ? <Spotlight items={spotlightItems} onClose={closeSpotlight} /> : null}</AnimatePresence>
 
-      {/* Top bar */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-        <PocketScoreBanner />
-        {/* Scroll progress */}
-        <motion.div
-          aria-hidden
-          style={{ scaleX: scrollYProgress }}
-          className="grad-accent-bg absolute inset-x-0 -bottom-px h-0.5 origin-left"
-        />
-        <div className="shell flex h-16 items-center justify-between">
-          <a href="#home" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[0.7rem] bg-foreground text-sm font-bold text-background">
-              RJ
+      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-background via-background/85 to-transparent">
+        <motion.div aria-hidden style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 top-0 h-0.5 origin-left bg-accent" />
+        <div className="shell flex h-20 items-center justify-between gap-4">
+          <a href="#home" className="flex items-center gap-3">
+            <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-[family:var(--font-serif)] text-xl italic text-accent-foreground">
+              R
             </span>
-            <span className="leading-tight">
-              <span className="block text-[0.95rem] font-bold tracking-[-0.01em] text-foreground">Raj Javiya</span>
-              <span className="block text-xs text-muted-foreground">Mobile Developer</span>
-            </span>
+            <span className="whitespace-nowrap font-[family:var(--font-heading)] text-lg font-bold tracking-[-0.02em]">Raj Javiya</span>
           </a>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setSpotlightOpen(true)}
-              aria-label="Search the site"
-              aria-keyshortcuts="Meta+K Control+K /"
-              className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground transition hover:bg-secondary"
-            >
+          <nav aria-label="Sections" className="hidden items-center gap-8 lg:flex">
+            {navLinks.map((link) => (
+              <a key={link.id} href={`#${link.id}`} className="text-sm font-medium text-muted-foreground transition hover:text-foreground">
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setSpotlightOpen(true)} aria-label="Search the site" title={`Search (${modKey}K)`} className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full border border-border transition hover:bg-secondary">
               <Search size={16} />
-              <span className="hidden md:inline">Search</span>
-              <kbd className="hidden rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-[0.7rem] font-medium text-muted-foreground md:inline">
-                {modKey}K
-              </kbd>
             </button>
-            <a
-              href={resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackEvent('resume_open', { location: 'header' })}
-              aria-label="Resume (PDF)"
-              className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground transition hover:bg-secondary"
-            >
-              <Download size={16} />
-              <span className="hidden sm:inline">Resume</span>
+            <a href={resumeUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('resume_open', { location: 'header' })} className={`${btnSecondary} hidden h-10 py-0 sm:inline-flex`}>
+              <Download size={15} />
+              Resume
             </a>
-            <a href="#contact" className={`${btnPrimary} h-10 py-0`}>
-              Let&apos;s talk
-            </a>
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background lg:hidden">
+              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
           </div>
         </div>
+        {menuOpen ? (
+          <nav aria-label="Menu" className="h-[calc(100dvh-5rem)] bg-background px-6 pt-6 lg:hidden">
+            {[...navLinks, { id: 'services', label: 'Services' }].map((link) => (
+              <a key={link.id} href={`#${link.id}`} onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-border py-5 font-[family:var(--font-heading)] text-3xl font-bold">
+                {link.label}
+                <ArrowUpRight size={22} />
+              </a>
+            ))}
+            <a href={resumeUrl} target="_blank" rel="noreferrer" className={`${btnPrimary} mt-8 w-full`}>
+              <Download size={16} />
+              Resume
+            </a>
+          </nav>
+        ) : null}
       </header>
 
-      {/* Bottom tab bar — the site's main navigation, like a real app */}
-      <nav
-        aria-label="Sections"
-        className="fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] sm:bottom-5"
-      >
-        <div className="flex items-center gap-0.5 rounded-full border border-border bg-white/85 p-1.5 shadow-[0_12px_32px_-10px_rgba(16,17,20,0.3)] backdrop-blur-xl">
-          {tabs.map((tab) => {
-            const Icon = tab.icon
-            const active = activeTab === tab.id
-            return (
-              <a
-                key={tab.id}
-                href={`#${tab.id}`}
-                aria-current={active ? 'true' : undefined}
-                className={`relative flex w-[3.85rem] flex-col items-center gap-0.5 rounded-full py-1.5 text-[0.65rem] font-semibold transition-colors sm:w-auto sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
-                  active ? 'text-background' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="tab-pill"
-                    transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-foreground"
-                  />
-                ) : null}
-                <Icon size={18} className="relative" />
-                <span className="relative">{tab.label}</span>
-              </a>
-            )
-          })}
-        </div>
-      </nav>
-
       <main id="main-content">
-        {/* Hero */}
-        <section id="home" className="relative pt-28 group-has-[[data-promo]]/page:pt-[12rem] sm:pt-32 sm:group-has-[[data-promo]]/page:pt-[13rem]">
-          <div aria-hidden className="soft-grid pointer-events-none absolute inset-0 -z-10" />
-          <div className="shell grid items-center gap-14 pb-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pb-20">
-            <Reveal className="space-y-7">
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-online opacity-60 motion-reduce:hidden" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-online" />
-                </span>
-                Available for freelance
-              </p>
-
-              <div className="space-y-5">
-                <p className="text-xl font-semibold text-foreground/70 sm:text-2xl">Hi, I&apos;m Raj 👋</p>
-                <h1 className="font-[family:var(--font-heading)] text-[2.35rem] font-bold leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[3.25rem] lg:text-[3.6rem]">
-                  I build <span className="text-gradient">mobile apps</span>
-                  <br />
-                  and <span className="text-gradient">web platforms</span>.
-                </h1>
-                <p className="max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl sm:leading-9">
-                  Senior developer working with Kotlin, Flutter, React and Next.js. 15+ production apps shipped since
-                  2021.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <a href="#projects" className={`${btnPrimary} px-6 py-3.5`}>
-                  See my apps
-                  <ArrowRight size={16} />
-                </a>
-                <a
-                  href={bookingUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => trackEvent('book_call_click', { location: 'hero' })}
-                  className={`${btnSecondary} px-6 py-3.5`}
-                >
-                  <CalendarDays size={16} />
-                  Book a free call
-                </a>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <HeroPhone activity={activity} />
-            </Reveal>
-          </div>
-
-          {/* Quick stats */}
-          <div className="shell pb-8">
-            <Reveal delay={0.15}>
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.5rem] border border-border bg-border sm:grid-cols-4">
-                {heroStats.map((stat) => (
-                  <div key={stat.label} className="bg-card px-5 py-5 sm:px-6 sm:py-6">
-                    <p className="text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
-                      <CountUp value={stat.value} />
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+        <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden">
+          <ScreenWall />
+          <div className="shell relative pb-16 pt-28">
+            {playUrl ? (
+              <a href={playUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('app_download_click', { location: 'hero', app: 'pocket-score' })} className="rise inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1.5 pl-1.5 pr-4 text-sm backdrop-blur">
+                <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-accent-foreground">New</span>
+                Pocket Score is on Google Play
+                <ArrowUpRight size={14} />
+              </a>
+            ) : null}
+            <h1 className="rise mt-8 max-w-4xl font-[family:var(--font-heading)] text-[clamp(3rem,8.5vw,7rem)] font-bold leading-[0.98] tracking-[-0.055em]" style={{ animationDelay: '0.1s' }}>
+              Apps people
+              <br />
+              <span className="font-[family:var(--font-serif)] font-normal italic tracking-[-0.02em] text-accent">come back to.</span>
+            </h1>
+            <p className="rise mt-7 max-w-md text-lg leading-8 text-muted-foreground" style={{ animationDelay: '0.2s' }}>
+              Senior mobile developer. Flutter and native Android, plus the web platforms behind them.
+            </p>
+            <div className="rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: '0.3s' }}>
+              <a href="#projects" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-4 text-sm font-bold text-accent-foreground transition hover:bg-accent-2">
+                See the work
+                <ArrowRight size={16} />
+              </a>
+              <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('book_call_click', { location: 'hero' })} className={`${btnSecondary} px-7 py-4`}>
+                <CalendarDays size={16} />
+                Book a free call
+              </a>
+            </div>
           </div>
         </section>
 
-        {/* Tech ticker */}
-        <div className="marquee border-y border-border bg-card/70 py-4">
-          <div className="marquee-track flex">
-            {[0, 1].map((copy) => (
-              <ul
-                key={copy}
-                aria-label={copy === 0 ? 'Technologies I work with' : undefined}
-                aria-hidden={copy === 1 ? true : undefined}
-                className="flex shrink-0 items-center"
-              >
-                {marqueeItems.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-6 pr-6 text-lg font-semibold tracking-[-0.01em] text-foreground/70 sm:text-xl"
-                  >
-                    {item}
-                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  </li>
-                ))}
-              </ul>
-            ))}
+        <section id="projects" className="section-shell">
+          <div className="shell">
+            <Heading eyebrow="Selected work">
+              Shipped, live and <em>used.</em>
+            </Heading>
+            <Showcase onOpen={setOpenApp} />
+            <AnimatePresence>{openProject ? <AppSheet key={openProject.slug} project={openProject} onClose={closeApp} /> : null}</AnimatePresence>
           </div>
-        </div>
+        </section>
 
-        {/* About */}
         <section id="about" className="section-shell">
-          <div className="shell grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <Reveal>
-              <SectionHeader
-                label="About"
-                title="Fast apps, clean code, shipped on time."
-                description="I care about apps that feel smooth to use and code that stays easy to change. That means Clean Architecture, careful performance work, and predictable state management."
-              />
-            </Reveal>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {aboutFeatures.map((item, index) => {
+          <div className="shell">
+            <Heading eyebrow="About">
+              The person behind <em>the builds.</em>
+            </Heading>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className={`${tile} flex flex-col justify-between gap-10 sm:col-span-2 lg:row-span-2`}>
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  <span className="h-2 w-2 rounded-full bg-online" />
+                  Available for freelance
+                </span>
+                <p className="font-[family:var(--font-serif)] text-3xl italic leading-snug sm:text-[2.6rem]">
+                  I care about apps that feel smooth to use and code that stays easy to change.
+                </p>
+                <p className="text-sm text-muted-foreground">Raj Javiya · Senior Mobile Developer at Esparkbiz</p>
+              </div>
+              {heroStats.map((stat) => (
+                <div key={stat.label} className={tile}>
+                  <p className="font-[family:var(--font-heading)] text-5xl font-bold tracking-[-0.04em] text-accent">
+                    <CountUp value={stat.value} />
+                  </p>
+                  <p className="mt-3 text-sm text-muted-foreground">{stat.label}</p>
+                </div>
+              ))}
+              {aboutFeatures.map((item) => {
                 const Icon = item.icon
                 return (
-                  <Reveal key={item.title} delay={0.05 + index * 0.05}>
-                    <div className="surface-card h-full p-5 sm:p-6">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-[0.7rem] bg-accent/10 text-accent">
-                        <Icon size={19} />
-                      </span>
-                      <h3 className="mt-4 text-lg font-bold text-foreground">{item.title}</h3>
-                      <p className="mt-1.5 text-[0.95rem] leading-6 text-muted-foreground">{item.description}</p>
-                    </div>
-                  </Reveal>
+                  <div key={item.title} className={tile}>
+                    <Icon size={24} className="text-accent" />
+                    <h3 className="mt-6 font-[family:var(--font-heading)] text-lg font-bold">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                  </div>
                 )
               })}
-            </div>
-          </div>
-        </section>
-
-        {/* Apps */}
-        <section id="projects" className="section-shell">
-          <div className="shell space-y-6 sm:space-y-4">
-            <Reveal>
-              <SectionHeader
-                label="Apps"
-                title="Things I’ve built and shipped."
-                description="Production apps on the App Store and Google Play, plus my own products and open-source tools."
-              />
-            </Reveal>
-
-            <Reveal>
-              <AppCarousel onOpen={setOpenApp} />
-            </Reveal>
-
-            <AnimatePresence>
-              {openProject ? <AppSheet key={openProject.slug} project={openProject} onClose={closeApp} /> : null}
-            </AnimatePresence>
-          </div>
-        </section>
-
-        {/* Open source */}
-        <section id="open-source" className="section-shell pt-0 sm:pt-0">
-          <div className="shell space-y-8">
-            <Reveal>
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <SectionHeader
-                  label="Open source"
-                  title="On GitHub."
-                  description="Repositories I’ve starred and built on recently."
-                />
-                <div className="flex items-center gap-5">
-                  <div>
-                    <p className="text-3xl font-bold tracking-[-0.03em]">
-                      {githubStats.repoCount > 0 ? `${githubStats.repoCount}+` : '—'}
-                    </p>
-                    <p className="text-sm text-muted-foreground">Repositories</p>
-                  </div>
-                  <div className="h-10 w-px bg-border" />
-                  <div>
-                    <p className="text-3xl font-bold tracking-[-0.03em]">8K+</p>
-                    <p className="text-sm text-muted-foreground">Commits</p>
-                  </div>
-                </div>
+              <div className={`${tile} sm:col-span-2`}>
+                <p className="text-sm text-muted-foreground">My local time · India</p>
+                <p className="mt-2 font-[family:var(--font-heading)] text-5xl font-bold tracking-[-0.04em]">
+                  <LocalTime />
+                </p>
               </div>
-            </Reveal>
-
-            {repos.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No repositories to show right now.</p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {repos.map((repo, index) => {
-                  const body = (
-                    <>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-[0.65rem] bg-foreground text-background">
-                          <GitBranch size={17} />
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
-                          <Star size={14} />
-                          {repo.stars}
-                        </span>
-                      </div>
-                      <h3 className="mt-4 break-words text-lg font-bold text-foreground">{repo.name}</h3>
-                      {repo.language ? <p className="text-sm text-muted-foreground">{repo.language}</p> : null}
-                      <p className="mt-2 line-clamp-3 flex-1 text-[0.95rem] leading-6 text-foreground/75">
-                        {repo.description}
-                      </p>
-                      <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
-                        {repo.private ? (
-                          <>
-                            <ShieldCheck size={14} /> Private
-                          </>
-                        ) : (
-                          <>
-                            Open repository <ArrowUpRight size={14} />
-                          </>
-                        )}
-                      </p>
-                    </>
-                  )
-
-                  return (
-                    <Reveal key={repo.name} delay={0.04 + index * 0.04}>
-                      {repo.private ? (
-                        <div className="surface-card flex h-full flex-col p-5">{body}</div>
-                      ) : (
-                        <a
-                          href={repo.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="surface-card flex h-full flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-md"
-                        >
-                          {body}
-                        </a>
-                      )}
-                    </Reveal>
-                  )
-                })}
-              </div>
-            )}
-
-            <a
-              href="https://github.com/JAVIYARAJ"
-              target="_blank"
-              rel="noreferrer"
-              className={btnSecondary}
-            >
-              <Github size={16} />
-              Follow me on GitHub
-            </a>
-          </div>
-        </section>
-
-        {/* Skills */}
-        <section id="skills" className="section-shell border-y border-border bg-card/60">
-          <div className="shell space-y-10">
-            <Reveal>
-              <SectionHeader
-                label="Skills"
-                title="My toolkit."
-                description="Native Android, Flutter and the web — plus the architecture, data, and testing skills that make products reliable."
-              />
-            </Reveal>
-
-            {/* Bento: two featured platforms, a row of three, then a row of two */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-              {skillGroups.map((group, index) => {
-                const variant: SkillCardVariant = index < 2 ? 'featured' : 'compact'
-                const span =
-                  index < 2 || index >= 5
-                    ? 'lg:col-span-3'
-                    : 'lg:col-span-2'
-                // Odd count on the 2-column tablet grid: let the last card fill the row.
-                const tabletSpan = index === skillGroups.length - 1 && skillGroups.length % 2 === 1 ? 'sm:col-span-2' : ''
-                return (
-                  <Reveal key={group.title} delay={0.04 + index * 0.04} className={`${span} ${tabletSpan}`}>
-                    <SkillCard group={group} variant={variant} />
-                  </Reveal>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Experience */}
-        <section id="experience" className="section-shell">
-          <div className="shell space-y-10">
-            <Reveal>
-              <SectionHeader
-                label="Experience"
-                title="Version history."
-                description="Release notes from 4+ years of building mobile apps — from freelance modules to leading production releases."
-              />
-            </Reveal>
-
-            <ol className="relative ml-1.5 max-w-3xl space-y-6 border-l border-border pl-6 sm:pl-10">
-              {experiences.map((item, index) => (
-                <li key={`${item.company}-${item.role}`} className="relative">
-                  <span
-                    aria-hidden
-                    className={`absolute -left-[29.5px] top-7 h-2.5 w-2.5 rounded-full ring-4 ring-background sm:-left-[45.5px] ${index === 0 ? 'bg-accent' : 'bg-muted-foreground/40'}`}
-                  />
-                  <Reveal delay={0.04 + index * 0.05}>
-                    <article className="surface-card p-5 sm:p-7">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-foreground px-2 py-0.5 font-mono text-xs font-semibold text-background">
-                          {item.version}
-                        </span>
-                        {index === 0 ? (
-                          <span className="rounded-md bg-online/10 px-2 py-0.5 text-xs font-semibold text-online">
-                            Latest · Current role
-                          </span>
-                        ) : null}
-                        <span className="ml-auto text-sm text-muted-foreground">{item.duration}</span>
-                      </div>
-                      <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] text-foreground sm:text-2xl">{item.role}</h3>
-                      <p className="font-medium text-muted-foreground">{item.company}</p>
-                      <p className="mt-3 text-[0.975rem] leading-7 text-foreground/80">{item.summary}</p>
-                      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                        What&apos;s new
-                      </p>
-                      <ul className="mt-2.5 space-y-2.5">
-                        {item.bullets.map((bullet) => (
-                          <li key={bullet} className="flex gap-3 text-[0.95rem] leading-7 text-foreground/80">
-                            <Check size={16} className="mt-1.5 shrink-0 text-accent" />
-                            <span>{bullet}</span>
+              <div className={`${tile} flex flex-col justify-center overflow-hidden sm:col-span-2`}>
+                <div className="marquee">
+                  <div className="marquee-track flex">
+                    {[0, 1].map((copy) => (
+                      <ul key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex shrink-0 gap-3 pr-3">
+                        {marqueeItems.map((item) => (
+                          <li key={item} className="whitespace-nowrap rounded-full border border-border px-4 py-2 text-sm font-medium">
+                            {item}
                           </li>
                         ))}
                       </ul>
-                    </article>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Achievements — as notifications */}
-        <section id="achievements" className="section-shell pt-0 sm:pt-0">
-          <div className="shell space-y-8">
-            <Reveal>
-              <SectionHeader label="Achievements" title="Badges I’ve earned." />
-            </Reveal>
+        <section id="skills" className="section-shell">
+          <div className="shell">
+            <Heading eyebrow="Skills">
+              What I <em>work with.</em>
+            </Heading>
+            <SkillTabs />
+          </div>
+        </section>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              {achievements.map((item, index) => (
-                <Reveal key={item.title} delay={0.05 + index * 0.05}>
-                  <article className="surface-card-strong h-full p-5 sm:p-6">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-foreground text-background">
-                        <Trophy size={11} />
-                      </span>
-                      <span className="font-semibold uppercase tracking-[0.08em]">{item.source}</span>
-                      <span className="ml-auto">{item.label}</span>
+        <section id="experience" className="section-shell">
+          <div className="shell">
+            <Heading eyebrow="Journey">
+              Four years of <em>shipping.</em>
+            </Heading>
+            <Journey />
+          </div>
+        </section>
+
+        <section id="services" className="section-shell">
+          <div className="shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+            <Heading eyebrow="Services">
+              How I can <em>help you.</em>
+            </Heading>
+            <div className="border-t border-border">
+              {services.map((service, i) => {
+                const requested = requestedService === service.title
+                return (
+                  <details key={service.title} name="services" open={i === 0} className="group border-b border-border">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 font-[family:var(--font-heading)] text-xl font-bold tracking-[-0.02em] sm:text-2xl">
+                      {service.title}
+                      <Plus size={22} className="shrink-0 text-accent transition group-open:rotate-45" />
+                    </summary>
+                    <div className="pb-7">
+                      <p className="max-w-xl leading-7 text-muted-foreground">{service.description}</p>
+                      <p className="mt-3 text-sm font-medium">{service.deliverables.join(' · ')}</p>
+                      <button type="button" onClick={() => requestService(service)} aria-label={`Start ${service.title} — opens the contact form`} className={`${btnSecondary} mt-5`}>
+                        {requested ? 'Added' : (service.price ?? 'Start this')}
+                        {requested ? <Check size={15} /> : <ArrowRight size={15} />}
+                      </button>
                     </div>
+                  </details>
+                )
+              })}
+            </div>
+          </div>
+        </section>
 
-                    <div className="mt-4 flex gap-4 sm:gap-5">
-                      <NextImage
-                        src={item.image}
-                        alt={item.imageAlt}
-                        width={112}
-                        height={112}
-                        className="h-20 w-20 shrink-0 rounded-2xl bg-secondary object-contain p-1 sm:h-28 sm:w-28"
-                      />
-                      <div className="min-w-0">
-                        <h3 className="text-lg font-bold leading-snug text-foreground sm:text-xl">{item.title}</h3>
-                        <p className="mt-1.5 text-[0.95rem] leading-6 text-muted-foreground">{item.description}</p>
-                      </div>
-                    </div>
-
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {item.highlights.map((h) => (
-                        <li
-                          key={h}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[0.8rem] font-medium text-foreground/80"
-                        >
-                          <Check size={12} className="text-accent" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-5 flex flex-wrap gap-4">
+        <section id="open-source" className="section-shell">
+          <div className="shell">
+            <Heading eyebrow="Open source and badges">
+              Built <em>in public.</em>
+            </Heading>
+            <p className="mt-4 text-muted-foreground">
+              {githubStats.repoCount > 0 ? `${githubStats.repoCount}+ repositories · ` : ''}8K+ commits
+              {activity[0] ? ` · latest: ${activity[0].action.toLowerCase()} ${activity[0].repo}` : ''}
+            </p>
+            <ul className="mt-10 border-t border-border">
+              {repos.map((repo) => {
+                const body = (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-[family:var(--font-heading)] text-lg font-bold">{repo.name}</span>
+                      <span className="block truncate text-sm text-muted-foreground">{repo.description}</span>
+                    </span>
+                    <span className="hidden text-sm text-muted-foreground sm:block">{repo.language === 'Unknown' ? '' : repo.language}</span>
+                    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                      <Star size={14} />
+                      {repo.stars}
+                    </span>
+                    <ArrowUpRight size={18} className={repo.private ? 'invisible' : 'text-accent'} />
+                  </>
+                )
+                return (
+                  <li key={repo.name} className="border-b border-border">
+                    {repo.private ? (
+                      <div className="flex items-center gap-5 py-4">{body}</div>
+                    ) : (
+                      <a href={repo.url} target="_blank" rel="noreferrer" className="flex items-center gap-5 py-4 transition-[padding] hover:px-3">
+                        {body}
+                      </a>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="mt-10 grid gap-4 lg:grid-cols-2">
+              {achievements.map((item) => (
+                <article key={item.title} className="surface-card flex gap-5 p-6">
+                  <NextImage src={item.image} alt={item.imageAlt} width={80} height={80} className="h-20 w-20 shrink-0 object-contain" />
+                  <div>
+                    <p className="text-xs text-accent">{item.source}</p>
+                    <h3 className="mt-1 font-[family:var(--font-heading)] text-lg font-bold leading-snug">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                    <div className="mt-3 flex flex-wrap gap-4">
                       {item.links.map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
-                        >
+                        <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
                           {link.label}
                           <ArrowUpRight size={14} />
                         </a>
                       ))}
                     </div>
-                  </article>
-                </Reveal>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Services */}
-        <section id="services" className="section-shell border-t border-border bg-card/60">
-          <div className="shell space-y-10">
-            <Reveal>
-              <SectionHeader
-                label="Work with me"
-                title="In-App Purchases."
-                description="Everything you can get from me — from a first MVP to store release. Tap Get and I’ll reply with a plan and a quote within a day."
-              />
-            </Reveal>
+        <section id="contact" className="section-shell relative">
+          <div aria-hidden className="absolute bottom-0 left-1/2 h-96 w-[50rem] max-w-full -translate-x-1/2 rounded-full bg-accent opacity-10 blur-[120px]" />
+          <div className="shell relative max-w-3xl">
+            <Heading eyebrow="Contact" center>
+              Tell me what you’re <em>building.</em>
+            </Heading>
+            <p className="mt-4 text-center text-muted-foreground">I usually reply within a day.</p>
 
-            <Reveal delay={0.05}>
-              <div className="surface-card-strong overflow-hidden">
-                {/* Store header */}
-                <div className="flex flex-wrap items-center gap-4 p-5 sm:p-7">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1rem] bg-foreground text-lg font-bold text-background sm:h-16 sm:w-16 sm:rounded-[1.15rem]">
-                    RJ
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-lg font-bold tracking-[-0.01em] text-foreground sm:text-xl">Raj Javiya</p>
-                    <p className="text-sm text-muted-foreground">Mobile & web development</p>
-                  </div>
-                  <p className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-muted-foreground">
-                    Offers In-App Purchases
-                  </p>
-                </div>
-
-                <ul className="grid px-5 sm:px-7 lg:grid-cols-2 lg:gap-x-12">
-                  {services.map((service) => {
-                    const Icon = service.icon
-                    const requested = requestedService === service.title
-                    return (
-                      <li key={service.title} className="flex gap-4 border-t border-border py-5">
-                        <span
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.8rem] text-white"
-                          style={{
-                            background: `linear-gradient(145deg, ${service.color}, ${service.color}cc)`,
-                            boxShadow: `0 8px 18px -8px ${service.color}99`,
-                          }}
-                        >
-                          <Icon size={22} />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
-                            <h3 className="pt-0.5 text-[1.05rem] font-bold leading-snug tracking-[-0.01em] text-foreground">
-                              {service.title}
-                            </h3>
-                            <button
-                              type="button"
-                              onClick={() => requestService(service)}
-                              aria-label={`Get ${service.title} — opens the contact form`}
-                              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-4 text-[0.8rem] font-bold uppercase tracking-[0.02em] transition ${
-                                requested ? 'bg-online/10 text-online' : 'bg-secondary text-accent hover:bg-accent/10'
-                              }`}
-                            >
-                              {requested ? (
-                                <>
-                                  <Check size={14} strokeWidth={3} />
-                                  Added
-                                </>
-                              ) : (
-                                (service.price ?? 'Get')
-                              )}
-                            </button>
-                          </div>
-                          <p className="mt-1 text-[0.925rem] leading-6 text-muted-foreground">{service.description}</p>
-                          <p className="mt-2 text-[0.8rem] font-medium leading-5 text-foreground/70">
-                            {service.deliverables.join(' · ')}
-                          </p>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
+            <form onSubmit={handleSubmit} noValidate className="surface-card relative mt-10 p-6 sm:p-9">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="grid content-start gap-2 text-sm font-semibold">
+                  Your name
+                  <input type="text" name="name" autoComplete="name" value={formData.name} onChange={handleInputChange} placeholder="Jane Smith" aria-invalid={!!formErrors.name} className={`h-12 ${inputClass(formErrors.name)}`} />
+                  {formErrors.name ? <span className="text-xs font-medium text-destructive">{formErrors.name}</span> : null}
+                </label>
+                <label className="grid content-start gap-2 text-sm font-semibold">
+                  Email
+                  <input type="email" name="email" autoComplete="email" value={formData.email} onChange={handleInputChange} placeholder="you@company.com" aria-invalid={!!formErrors.email} className={`h-12 ${inputClass(formErrors.email)}`} />
+                  {formErrors.email ? <span className="text-xs font-medium text-destructive">{formErrors.email}</span> : null}
+                </label>
               </div>
-            </Reveal>
+              <label className="mt-4 grid gap-2 text-sm font-semibold">
+                Message
+                <textarea ref={messageRef} name="message" value={formData.message} onChange={handleInputChange} rows={6} placeholder="Tell me about your app idea or project…" aria-invalid={!!formErrors.message} className={`resize-y py-3 ${inputClass(formErrors.message)}`} />
+                {formErrors.message ? <span className="text-xs font-medium text-destructive">{formErrors.message}</span> : null}
+              </label>
 
-            <Reveal delay={0.1}>
-              <div className="flex flex-col gap-6 rounded-[1.75rem] bg-foreground p-6 text-background sm:p-10 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0 space-y-2 lg:max-w-[34rem]">
-                  <p className="inline-flex items-center gap-2 text-sm font-medium text-background/70">
-                    <span className="h-2 w-2 rounded-full bg-online" />
-                    Available for freelance
-                  </p>
-                  <h3 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
-                    Have an app or platform in mind? Let&apos;s plan it together.
-                  </h3>
-                </div>
-                {/* Buttons never shrink or wrap; the heading takes the leftover width instead. */}
-                <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-                  <a
-                    href={bookingUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => trackEvent('book_call_click', { location: 'services' })}
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-background px-6 py-3.5 text-sm font-semibold text-foreground transition hover:bg-background/90"
-                  >
-                    <CalendarDays size={16} />
-                    Book a free call
-                  </a>
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-background/25 px-6 py-3.5 text-sm font-semibold text-background transition hover:bg-background/10"
-                  >
-                    Send a message
-                    <ArrowRight size={16} />
-                  </a>
-                </div>
+              {/* Honeypot */}
+              <div className="absolute -left-[9999px]" aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input id="website" name="website" type="text" value={formData.website} onChange={handleInputChange} tabIndex={-1} autoComplete="off" />
               </div>
-            </Reveal>
-          </div>
-        </section>
 
-        {/* Contact — as a chat */}
-        <section id="contact" className="section-shell">
-          <div className="shell space-y-10">
-            <Reveal>
-              <SectionHeader label="Contact" title="Let’s build something together." />
-            </Reveal>
+              {errorMessage ? (
+                <p role="alert" className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                  {errorMessage}
+                </p>
+              ) : null}
 
-            <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-              {/* Chat thread */}
-              <Reveal className="h-full">
-                <div className="surface-card-strong flex h-full flex-col overflow-hidden">
-                  <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-                    <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background">
-                      RJ
-                      <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-online" />
-                    </span>
-                    <div>
-                      <p className="font-semibold text-foreground">Raj Javiya</p>
-                      <p className="text-xs text-muted-foreground">Usually replies within a day</p>
-                    </div>
-                  </div>
+              {submitted ? (
+                <p role="status" className="mt-5 flex items-center gap-3 rounded-xl bg-online/10 px-4 py-3.5 font-semibold">
+                  <Check size={18} className="text-online" />
+                  Message sent! Thanks, I&apos;ll reply soon.
+                </p>
+              ) : (
+                <button type="submit" disabled={submitting} className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-sm font-bold text-accent-foreground transition hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-70">
+                  <Send size={16} />
+                  {submitting ? 'Sending…' : 'Send message'}
+                </button>
+              )}
+            </form>
 
-                  <div ref={chatRef} aria-live="polite" className="min-h-[15rem] flex-1 space-y-2.5 bg-background/60 px-5 py-6">
-                    {chatBubbles.slice(0, shownBubbles).map((text) => (
-                      <motion.p
-                        key={text}
-                        initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: reduceMotion ? 0 : 0.3 }}
-                        className="w-fit max-w-[88%] origin-bottom-left rounded-[1.25rem] rounded-bl-md border border-border bg-card px-4 py-2.5 text-[0.95rem] leading-6 text-foreground"
-                      >
-                        {text}
-                      </motion.p>
-                    ))}
-                    {typing ? (
-                      <p
-                        aria-label="Raj is typing"
-                        className="flex w-fit items-center gap-1 rounded-[1.25rem] rounded-bl-md border border-border bg-card px-4 py-3.5"
-                      >
-                        {[0, 1, 2].map((dot) => (
-                          <span
-                            key={dot}
-                            className="typing-dot h-1.5 w-1.5 rounded-full bg-muted-foreground"
-                            style={{ animationDelay: `${dot * 0.15}s` }}
-                          />
-                        ))}
-                      </p>
-                    ) : null}
-                    {sentMessage ? (
-                      <div className="flex flex-col items-end gap-1 pt-2">
-                        <motion.p
-                          initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.97 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={{ duration: reduceMotion ? 0 : 0.3 }}
-                          className="w-fit max-w-[88%] origin-bottom-right line-clamp-6 whitespace-pre-line break-words rounded-[1.25rem] rounded-br-md bg-accent px-4 py-2.5 text-[0.95rem] leading-6 text-white"
-                        >
-                          {sentMessage}
-                        </motion.p>
-                        <span className="pr-1 text-xs font-medium text-muted-foreground">Delivered</span>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 border-t border-border p-4">
-                    <button type="button" onClick={handleCopyEmail} className={`${btnSecondary} px-3`}>
-                      {copiedEmail ? <Check size={15} className="text-online" /> : <Copy size={15} />}
-                      {copiedEmail ? 'Copied!' : 'Copy email'}
-                    </button>
-                    <a
-                      href={bookingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => trackEvent('book_call_click', { location: 'contact' })}
-                      className={`${btnSecondary} px-3`}
-                    >
-                      <CalendarDays size={15} />
-                      Book a call
-                    </a>
-                    <a href="https://linkedin.com/in/javiyaraj/" target="_blank" rel="noreferrer" className={`${btnSecondary} px-3`}>
-                      <Linkedin size={15} />
-                      LinkedIn
-                    </a>
-                    <a href="https://github.com/JAVIYARAJ" target="_blank" rel="noreferrer" className={`${btnSecondary} px-3`}>
-                      <Github size={15} />
-                      GitHub
-                    </a>
-                  </div>
-                </div>
-              </Reveal>
-
-              {/* Message composer */}
-              <Reveal delay={0.08} className="h-full">
-                <form onSubmit={handleSubmit} noValidate className="surface-card-strong relative flex h-full flex-col p-5 sm:p-7">
-                  <div className="flex items-center justify-between border-b border-border pb-4">
-                    <p className="text-lg font-bold text-foreground">New message</p>
-                    <p className="text-sm text-muted-foreground">
-                      To: <span className="font-medium text-foreground">Raj Javiya</span>
-                    </p>
-                  </div>
-
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <label className="grid gap-1.5 text-sm font-semibold text-foreground">
-                      Your name
-                      <input
-                        type="text"
-                        name="name"
-                        autoComplete="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        placeholder="Jane Smith"
-                        aria-invalid={!!formErrors.name}
-                        className={`h-12 ${inputClass(formErrors.name)}`}
-                      />
-                      {formErrors.name ? <span className="text-xs font-medium text-destructive">{formErrors.name}</span> : null}
-                    </label>
-
-                    <label className="grid gap-1.5 text-sm font-semibold text-foreground">
-                      Email
-                      <input
-                        type="email"
-                        name="email"
-                        autoComplete="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        placeholder="you@company.com"
-                        aria-invalid={!!formErrors.email}
-                        className={`h-12 ${inputClass(formErrors.email)}`}
-                      />
-                      {formErrors.email ? <span className="text-xs font-medium text-destructive">{formErrors.email}</span> : null}
-                    </label>
-                  </div>
-
-                  <label className="mt-4 grid flex-1 gap-1.5 text-sm font-semibold text-foreground">
-                    Message
-                    <textarea
-                      ref={messageRef}
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      rows={6}
-                      placeholder="Tell me about your app idea or project…"
-                      aria-invalid={!!formErrors.message}
-                      className={`h-full min-h-[9rem] resize-y py-3 ${inputClass(formErrors.message)}`}
-                    />
-                    {formErrors.message ? (
-                      <span className="text-xs font-medium text-destructive">{formErrors.message}</span>
-                    ) : null}
-                  </label>
-
-                  {/* Honeypot */}
-                  <div className="absolute -left-[9999px]" aria-hidden="true">
-                    <label htmlFor="website">Website</label>
-                    <input
-                      id="website"
-                      name="website"
-                      type="text"
-                      value={formData.website}
-                      onChange={handleInputChange}
-                      tabIndex={-1}
-                      autoComplete="off"
-                    />
-                  </div>
-
-                  {errorMessage ? (
-                    <p role="alert" className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                      {errorMessage}
-                    </p>
-                  ) : null}
-
-                  {submitted ? (
-                    <motion.div
-                      role="status"
-                      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="mt-5 flex items-center gap-3 rounded-xl bg-online/10 px-4 py-3.5"
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-online text-white">
-                        <Check size={16} strokeWidth={2.5} />
-                      </span>
-                      <div>
-                        <p className="font-semibold text-foreground">Message sent!</p>
-                        <p className="text-sm text-muted-foreground">Thanks for reaching out — I&apos;ll reply soon.</p>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-white transition hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-70"
-                    >
-                      <Send size={16} />
-                      {submitting ? 'Sending…' : 'Send message'}
-                    </button>
-                  )}
-                </form>
-              </Reveal>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={handleCopyEmail} className={btnSecondary}>
+                {copiedEmail ? <Check size={15} /> : <Copy size={15} />}
+                {copiedEmail ? 'Copied!' : 'Copy email'}
+              </button>
+              <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('book_call_click', { location: 'contact' })} className={btnSecondary}>
+                <CalendarDays size={15} />
+                Book a call
+              </a>
+              <a href={vcardUrl} onClick={() => trackEvent('vcard_download', { location: 'contact' })} className={btnSecondary}>
+                <UserPlus size={15} />
+                Save contact
+              </a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border pb-32 pt-10 sm:pb-36">
+      <footer className="border-t border-border py-10">
         <div className="shell flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-lg font-bold text-foreground">Raj Javiya</p>
-            <p className="text-sm text-muted-foreground">
-              Senior Mobile Developer · Android & Flutter · © {new Date().getFullYear()}
-            </p>
-          </div>
-
+          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Raj Javiya · Android & Flutter</p>
           <div className="flex items-center gap-2">
             {socialLinks.map((item) => {
               const Icon = item.icon
               const external = !item.href.startsWith('mailto:')
               return (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noreferrer' : undefined}
-                  aria-label={item.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:bg-secondary"
-                >
+                <a key={item.label} href={item.href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} aria-label={item.label} className="flex h-10 w-10 items-center justify-center rounded-full border border-border transition hover:bg-secondary">
                   <Icon size={16} />
                 </a>
               )
             })}
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })}
-              aria-label="Back to top"
-              className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background transition hover:bg-foreground/85"
-            >
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })} aria-label="Back to top" className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
               <ArrowUp size={16} />
             </button>
           </div>
@@ -3994,3 +1876,4 @@ export default function PortfolioHome({
     </div>
   )
 }
+

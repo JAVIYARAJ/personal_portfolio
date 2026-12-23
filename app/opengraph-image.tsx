@@ -26,7 +26,7 @@ const tiles: { icon?: string; letter?: string; bg: string }[] = [
 ]
 
 const gradientText = {
-  backgroundImage: 'linear-gradient(135deg, #2f5bff 0%, #6a4bff 100%)',
+  backgroundImage: 'linear-gradient(135deg, #067a55 0%, #0b8fa3 100%)',
   backgroundClip: 'text',
   color: 'transparent',
 } as const
@@ -56,9 +56,9 @@ export default async function Image() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: '#f5f5f2',
+          background: '#f6faf7',
           padding: '0 72px',
-          color: '#101114',
+          color: '#0d1f18',
           fontFamily: 'Inter',
         }}
       >
@@ -71,7 +71,7 @@ export default async function Image() {
               alignSelf: 'flex-start',
               gap: 10,
               background: '#ffffff',
-              border: '1px solid #e2e2dc',
+              border: '1px solid #d8e8df',
               borderRadius: 999,
               padding: '8px 18px',
               fontSize: 20,
@@ -81,7 +81,7 @@ export default async function Image() {
             Available for freelance
           </div>
 
-          <div style={{ display: 'flex', marginTop: 34, fontSize: 30, color: '#5c616b' }}>Hi, I&apos;m Raj</div>
+          <div style={{ display: 'flex', marginTop: 34, fontSize: 30, color: '#51665c' }}>Hi, I&apos;m Raj</div>
 
           <div
             style={{
@@ -103,7 +103,7 @@ export default async function Image() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', marginTop: 22, fontSize: 24, color: '#5c616b' }}>
+          <div style={{ display: 'flex', marginTop: 22, fontSize: 24, color: '#51665c' }}>
             Flutter · Native Android · React & Next.js
           </div>
 
@@ -115,18 +115,18 @@ export default async function Image() {
                   display: 'flex',
                   flexDirection: 'column',
                   background: '#ffffff',
-                  border: '1px solid #e2e2dc',
+                  border: '1px solid #d8e8df',
                   borderRadius: 20,
                   padding: '14px 24px',
                 }}
               >
                 <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, lineHeight: 1 }}>{s.value}</div>
-                <div style={{ display: 'flex', marginTop: 6, fontSize: 17, color: '#5c616b' }}>{s.label}</div>
+                <div style={{ display: 'flex', marginTop: 6, fontSize: 17, color: '#51665c' }}>{s.label}</div>
               </div>
             ))}
           </div>
 
-          <div style={{ display: 'flex', marginTop: 30, fontSize: 20, color: '#2f5bff', fontWeight: 700 }}>
+          <div style={{ display: 'flex', marginTop: 30, fontSize: 20, color: '#067a55', fontWeight: 700 }}>
             {siteHost}
           </div>
         </div>

@@ -1,12 +1,16 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
+import { Instrument_Serif, Sora } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { siteUrl } from '@/lib/site'
 
+const display = Sora({ subsets: ['latin'], variable: '--font-display', display: 'swap' })
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-accent', display: 'swap' })
+
 export const viewport: Viewport = {
-  themeColor: '#f5f5f2',
+  themeColor: '#f6faf7',
   colorScheme: 'light',
 }
 
@@ -94,7 +98,7 @@ export default function RootLayout({
   children: ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${serif.variable}`}>
       <body className="overflow-x-hidden bg-background text-foreground antialiased">
         {children}
         <Script id="json-ld" type="application/ld+json" strategy="beforeInteractive">
