@@ -24,7 +24,7 @@ Without this, the contact form returns a 500 (by design, not a crash).
 
 This is a **Next.js 16 / React 19** single-page portfolio. The entire visible site is rendered by one large client component:
 
-**`components/portfolio/portfolio-home.tsx`** — page data as module-level constants, the components (`Heading`, `ScreenWall` hero backdrop, `Showcase` with its sticky phone, `SkillTabs`, `Journey`, `Spotlight`, `AppListing`, `AppSheet`, `GalleryModal`) and all interaction state. This is intentionally a single file; do not split it unless asked.
+**`components/portfolio/portfolio-home.tsx`** — page data as module-level constants, the components (`Heading`, `ProjectStack` stacking cards, `SkillGrid`, `Journey`, `Spotlight`, `AppListing`, `AppSheet`, `GalleryModal`) and all interaction state. This is intentionally a single file; do not split it unless asked.
 
 **`lib/projects.ts`** — the `projects` list (shared by the home page and the case-study pages).
 
@@ -38,7 +38,7 @@ This is a **Next.js 16 / React 19** single-page portfolio. The entire visible si
 
 ## Design System
 
-Tailwind CSS v4 (no `tailwind.config.js`; config lives in `app/globals.css` via `@theme inline`). Light only: mint-white background, emerald `accent` (use `text-accent-foreground` on it). Fonts load with `next/font` in `app/layout.tsx`: Sora (`--font-heading`), Instrument Serif italic (`--font-serif`, for emphasis via `<em>` in `.section-title`), native sans for body.
+Tailwind CSS v4 (no `tailwind.config.js`; config lives in `app/globals.css` via `@theme inline`). Light only: cream background, ink outlines, cobalt `accent`. Sections and cards use the flat `.tone-*` colour blocks, `.pop`/`.pop-sm` (2px border + hard shadow) in `app/globals.css`. One font, Bricolage Grotesque (`--font-heading`), loaded with `next/font` in `app/layout.tsx`; native sans for body.
 
 ## Animations
 

@@ -3,34 +3,34 @@
 
 :root {
   --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-accent), Georgia, serif;
+  --font-serif: var(--font-heading);
 
   /* Light, high-contrast "system UI" palette */
-  --background: #f6faf7;
-  --foreground: #0d1f18;
+  --background: #fff6e9;
+  --foreground: #141414;
   --card: #ffffff;
-  --card-foreground: #0d1f18;
+  --card-foreground: #141414;
   --popover: #ffffff;
-  --popover-foreground: #0d1f18;
-  --primary: #0d1f18;
+  --popover-foreground: #141414;
+  --primary: #141414;
   --primary-foreground: #ffffff;
-  --secondary: #e6f1ea;
-  --secondary-foreground: #0d1f18;
-  --muted: #e6f1ea;
-  --muted-foreground: #51665c;
+  --secondary: #ffeccb;
+  --secondary-foreground: #141414;
+  --muted: #ffeccb;
+  --muted-foreground: #4d4a45;
 
   /* Accent: system blue */
-  --accent: #067a55;
-  --accent-2: #056344;
+  --accent: #2b4bff;
+  --accent-2: #1f37cc;
   --accent-foreground: #ffffff;
-  --grad-accent: linear-gradient(135deg, #067a55 0%, #0b8fa3 100%);
+  --grad-accent: linear-gradient(135deg, #2b4bff 0%, #ff6a2b 100%);
   --online: #12915a;
 
   --destructive: #cf2f45;
   --destructive-foreground: #ffffff;
-  --border: #d8e8df;
+  --border: #141414;
   --input: #ffffff;
-  --ring: #067a55;
+  --ring: #2b4bff;
   --chart-1: #2f5bff;
   --chart-2: #6a4bff;
   --chart-3: #f59e0b;
@@ -108,7 +108,7 @@
   }
 
   ::selection {
-    background: rgba(6, 122, 85, 0.2);
+    background: rgba(43, 75, 255, 0.2);
   }
 
   :focus-visible {
@@ -131,24 +131,76 @@
     @apply py-20 sm:py-32;
   }
 
-  .surface-card {
-    @apply rounded-[1.75rem] border border-border bg-card;
+  .surface-card,
+  .surface-card-strong {
+    @apply rounded-3xl border-2 border-foreground bg-card;
   }
 
-  .surface-card-strong {
-    @apply rounded-[1.75rem] border border-border bg-card;
+  /* The building block of the design: ink outline and a hard offset shadow. */
+  .pop {
+    @apply rounded-3xl border-2 border-foreground;
+    box-shadow: 7px 7px 0 var(--foreground);
+  }
+
+  .pop-sm {
+    @apply border-2 border-foreground transition;
+    box-shadow: 3px 3px 0 var(--foreground);
+  }
+
+  .pop-sm:hover,
+  .pop-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--foreground);
+  }
+
+  .pop-hover {
+    @apply transition;
+  }
+
+  .pop-hover:hover {
+    box-shadow: 10px 10px 0 var(--foreground);
+  }
+
+  .tone-blue {
+    background: #2b4bff;
+    color: #fff;
+  }
+
+  .tone-tangerine {
+    background: #ff6a2b;
+  }
+
+  .tone-sun {
+    background: #ffc93c;
+  }
+
+  .tone-pink {
+    background: #ff9fce;
+  }
+
+  .tone-mint {
+    background: #86e3b4;
+  }
+
+  .highlight {
+    display: inline-block;
+    transform: rotate(-2deg);
+    border: 2px solid var(--foreground);
+    border-radius: 0.22em;
+    padding: 0 0.14em;
+    box-shadow: 6px 6px 0 var(--foreground);
   }
 
   .section-kicker {
-    @apply inline-flex items-center gap-2 text-sm font-semibold text-accent;
+    @apply inline-block -rotate-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-sm font-bold text-foreground;
   }
 
   .section-title {
-    @apply max-w-[18ch] font-[family:var(--font-heading)] text-[2.25rem] font-bold leading-[1.05] tracking-[-0.045em] text-balance sm:text-[3.75rem];
+    @apply max-w-[16ch] font-[family:var(--font-heading)] text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.04em] text-balance sm:text-[4.5rem];
   }
 
   .section-title em {
-    @apply font-[family:var(--font-serif)] font-normal tracking-[-0.01em] text-accent;
+    @apply not-italic;
   }
 
   .eyebrow-dot {
@@ -203,50 +255,6 @@
 
 .marquee:hover .marquee-track {
   animation-play-state: paused;
-}
-
-/* Hero: columns of real screenshots drifting on a tilted plane, faded into the page. */
-.screen-wall {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0.18;
-  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 70%, transparent);
-}
-
-.screen-wall-tilt {
-  position: absolute;
-  top: -30%;
-  right: -12%;
-  display: grid;
-  width: 120%;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  transform: rotate(11deg);
-}
-
-@media (min-width: 1024px) {
-  .screen-wall {
-    left: 45%;
-    opacity: 1;
-    mask-image: linear-gradient(to right, transparent, #000 35%);
-  }
-
-  .screen-wall-tilt {
-    width: 100%;
-    right: -6%;
-  }
-}
-
-@keyframes drift {
-  to {
-    transform: translateY(-50%);
-  }
-}
-
-.screen-column {
-  height: max-content;
-  animation: drift linear infinite;
 }
 
 @keyframes rise {

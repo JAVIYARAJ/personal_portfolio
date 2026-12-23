@@ -20,7 +20,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircuitBoard,
-  Copy,
   CornerDownLeft,
   Cpu,
   Database,
@@ -89,14 +88,6 @@ const spotlightSections = [
   { id: 'open-source', label: 'Open source', hint: 'GitHub and badges', icon: GitBranch },
   { id: 'contact', label: 'Contact', hint: 'Send me a message', icon: MessageCircle },
 ]
-
-// Screenshot columns drifting behind the hero.
-const wall = [
-  ['pocket-score/mockup-1', 'dyshez/mockup-2', 'split-ease/mockup-3', 'pocket-score/mockup-4'],
-  ['dyshez/mockup-1', 'split-ease/mockup-1', 'pocket-score/mockup-3', 'dyshez/mockup-4'],
-  ['split-ease/mockup-2', 'pocket-score/mockup-2', 'dyshez/mockup-3', 'split-ease/mockup-5'],
-]
-
 
 const marqueeItems = [
   'Kotlin',
@@ -370,11 +361,13 @@ const services: Service[] = [
   },
 ]
 const btnPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background transition hover:bg-foreground/85'
+  'pop-sm inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background'
 const btnSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-secondary'
+  'pop-sm inline-flex items-center justify-center gap-2 rounded-full bg-card px-5 py-3 text-sm font-bold text-foreground'
 
-// Fire a Google Analytics (GA4) event if gtag is available. Safe no-op otherwise.
+const contactRow =
+  'flex w-full items-center gap-4 rounded-2xl bg-card/80 p-4 text-left transition hover:bg-card'
+
 function trackEvent(action: string, params?: Record<string, unknown>) {
   if (typeof window === 'undefined') return
   const w = window as unknown as { gtag?: (...args: unknown[]) => void }
@@ -1026,11 +1019,14 @@ function AppSheet({ project, onClose }: { project: Project; onClose: () => void 
   )
 }
 
-function Heading({ eyebrow, children, center = false }: { eyebrow: string; children: ReactNode; center?: boolean }) {
+const tones = ['tone-blue', 'tone-tangerine', 'tone-sun', 'tone-pink', 'tone-mint']
+const tone = (i: number) => tones[i % tones.length]
+
+function Heading({ eyebrow, children }: { eyebrow: string; children: ReactNode }) {
   return (
-    <Reveal className={center ? 'text-center' : ''}>
+    <Reveal>
       <p className="section-kicker">{eyebrow}</p>
-      <h2 className={`section-title mt-4 ${center ? 'mx-auto' : ''}`}>{children}</h2>
+      <h2 className="section-title mt-5">{children}</h2>
     </Reveal>
   )
 }
@@ -1050,215 +1046,182 @@ function LocalTime() {
   return <span className="tabular-nums">{time}</span>
 }
 
-function ScreenWall() {
-  return (
-    <div aria-hidden className="screen-wall">
-      <div className="screen-wall-tilt">
-        {wall.map((column, i) => (
-          <div key={i} className="screen-column" style={{ animationDuration: `${38 + i * 9}s`, animationDirection: i === 1 ? 'reverse' : 'normal' }}>
-            {[...column, ...column].map((src, n) => (
-              <img key={`${src}-${n}`} src={`/projects/${src}.webp`} alt="" className="mb-5 w-full rounded-[1.4rem] shadow-[0_18px_40px_-20px_rgba(13,31,24,0.35)] ring-1 ring-black/5" />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+// Card colour per app, taken from its icon where that differs from the project accent.
+const brandColors: Record<string, string> = {
+  'pocket-score': '#0a8a5f',
+  dyshez: '#e50570',
+  splitease: '#1fbcd8',
+  'krushna-forge': '#454b8c',
 }
 
-// What the sticky phone shows for a project: its screenshots, or its icon when there are none.
-function DeviceScreen({ project }: { project: Project }) {
-  const shot = project.mockups?.[project.landscapeMockups ? 1 : 0]
-  if (shot && !project.landscapeMockups) return <img src={shot} alt="" className="h-full w-full object-cover object-top" />
-
+// Projects are full-colour cards that stack on top of each other while scrolling.
+function ProjectStack({ onOpen }: { onOpen: (slug: string) => void }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 p-4 text-center" style={{ background: `linear-gradient(160deg, ${project.accent}55, var(--card) 70%)` }}>
-      {shot ? (
-        <img src={shot} alt="" className="w-full rounded-lg shadow-2xl" />
-      ) : (
-        <AppIcon project={project} className="h-28 w-28 rounded-[1.8rem]" />
-      )}
-      <p className="font-[family:var(--font-heading)] text-2xl font-bold">{project.name}</p>
-      <p className="text-sm text-muted-foreground">{project.category}</p>
-    </div>
-  )
-}
-
-// Scrolling through the project list swaps the screen on a phone that stays put.
-function Showcase({ onOpen }: { onOpen: (slug: string) => void }) {
-  const [active, setActive] = useState(0)
-  const listRef = useRef<HTMLOListElement>(null)
-  const reduce = useReducedMotion()
-
-  useEffect(() => {
-    const items = Array.from(listRef.current?.children ?? [])
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(items.indexOf(e.target))),
-      { rootMargin: '-48% 0px -48% 0px' }
-    )
-    items.forEach((item) => observer.observe(item))
-    return () => observer.disconnect()
-  }, [])
-
-  const current = projects[active] ?? projects[0]
-
-  return (
-    <div className="mt-10 lg:grid lg:grid-cols-[1fr_24rem] lg:gap-16">
-      <ol ref={listRef}>
-        {projects.map((project, i) => (
-          <li
-            key={project.slug}
-            id={`app-${project.slug}`}
-            className={`flex scroll-mt-24 flex-col justify-center border-b border-border py-14 transition-opacity duration-500 lg:min-h-[72vh] lg:border-0 ${i === active ? '' : 'lg:opacity-25'}`}
-          >
-            <div className="flex items-center gap-4">
-              <AppIcon project={project} className="h-14 w-14 shrink-0 rounded-2xl" />
-              <p className="text-sm text-muted-foreground">
-                {project.category}
-                <br />
-                {project.platform} · {project.type}
-              </p>
-            </div>
-            <h3 className="mt-6 font-[family:var(--font-heading)] text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-none tracking-[-0.045em]">
-              {project.name}
-            </h3>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">{project.impact}</p>
-            <ul aria-label="Tech stack" className="mt-6 flex flex-wrap gap-2">
-              {project.tags.slice(0, 5).map((tag) => (
-                <li key={tag} className="rounded-full border border-border px-3 py-1 text-xs font-medium">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-
-            {project.mockups ? (
-              <div className="no-scrollbar mt-8 flex gap-3 overflow-x-auto lg:hidden">
-                {project.mockups.slice(0, 4).map((src) => (
-                  <img key={src} src={src} alt="" loading="lazy" className={`rounded-2xl ${project.landscapeMockups ? 'h-44' : 'h-80'} w-auto`} />
-                ))}
+    <ol className="mt-12 space-y-6">
+      {projects.map((project, i) => {
+        const shots = project.mockups?.slice(0, project.landscapeMockups ? 1 : 2)
+        return (
+          <li key={project.slug} id={`app-${project.slug}`} className="scroll-mt-24 lg:sticky" style={{ top: `${6 + i * 0.9}rem` }}>
+            <article
+              className="pop grid overflow-hidden lg:h-[32rem] lg:grid-cols-2"
+              style={{ background: `color-mix(in srgb, ${brandColors[project.slug] ?? project.accent} 42%, #fffdf8)` }}
+            >
+              <div className="flex flex-col p-6 sm:p-10">
+                <div className="flex items-center gap-4">
+                  <AppIcon project={project} className="h-14 w-14 shrink-0 rounded-2xl border-2 border-foreground" />
+                  <p className="text-sm font-semibold">
+                    {project.category}
+                    <br />
+                    <span className="opacity-75">{project.platform} · {project.type}</span>
+                  </p>
+                </div>
+                <h3 className="mt-6 font-[family:var(--font-heading)] text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">
+                  {project.name}
+                </h3>
+                <p className="mt-4 max-w-md text-lg leading-7 opacity-90">{project.impact}</p>
+                <ul aria-label="Tech stack" className="mt-5 flex flex-wrap gap-2">
+                  {project.tags.slice(0, 4).map((tag) => (
+                    <li key={tag} className="rounded-lg bg-white/80 px-2.5 py-1 text-xs font-semibold">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto">
+                  <button type="button" onClick={() => onOpen(project.slug)} aria-haspopup="dialog" aria-label={`Explore ${project.name}`} className={btnPrimary}>
+                    Explore
+                    <ArrowUpRight size={16} />
+                  </button>
+                  {hasCaseStudy(project.slug) ? (
+                    <Link href={`/projects/${project.slug}`} onClick={() => trackEvent('case_study_open', { project: project.slug })} className={btnSecondary}>
+                      Case study
+                    </Link>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" onClick={() => onOpen(project.slug)} aria-haspopup="dialog" aria-label={`Explore ${project.name}`} className={btnPrimary}>
-                Explore
-                <ArrowUpRight size={16} />
-              </button>
-              {hasCaseStudy(project.slug) ? (
-                <Link href={`/projects/${project.slug}`} onClick={() => trackEvent('case_study_open', { project: project.slug })} className={btnSecondary}>
-                  Case study
-                </Link>
-              ) : null}
-            </div>
+              <div className="flex h-72 items-start justify-center gap-4 overflow-hidden px-6 lg:h-full lg:pt-10">
+                {shots ? (
+                  shots.map((src, n) => (
+                    <img
+                      key={src}
+                      src={src}
+                      alt=""
+                      loading="lazy"
+                      className={`rounded-[1.6rem] border-2 border-foreground ${project.landscapeMockups ? 'w-full self-center' : `w-[46%] max-w-[15rem] ${n === 0 ? '-rotate-3' : 'mt-10 rotate-3'}`}`}
+                    />
+                  ))
+                ) : (
+                  <AppIcon project={project} className="h-44 w-44 rotate-6 self-center rounded-[2.5rem] border-2 border-foreground" />
+                )}
+              </div>
+            </article>
           </li>
-        ))}
-      </ol>
+        )
+      })}
+    </ol>
+  )
+}
 
-      <div aria-hidden className="hidden lg:block">
-        <div className="sticky top-0 flex h-screen items-center justify-center">
-          <div
-            className="absolute h-96 w-96 rounded-full opacity-35 blur-[100px] transition-colors duration-700"
-            style={{ background: current.accent }}
-          />
-          <div className="relative aspect-[9/19.2] h-[min(44rem,82vh)] rounded-[3.2rem] border border-black/10 bg-[#0d1f18] p-2.5 shadow-[0_60px_120px_-40px_rgba(13,31,24,0.55)]">
-            <div className="relative h-full overflow-hidden rounded-[2.6rem] bg-background">
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={current.slug}
-                  className="absolute inset-0"
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <DeviceScreen project={current} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
+function SkillGrid() {
+  const dots = ['#2b4bff', '#ff6a2b', '#e9a800', '#e8559d', '#1f9d68']
+
+  return (
+    <div className="pop mt-12 divide-y-2 divide-foreground overflow-hidden bg-card">
+      {skillGroups.map((group, i) => (
+        <article key={group.title} className="grid gap-5 p-6 sm:p-8 lg:grid-cols-[18rem_1fr] lg:gap-10">
+          <div>
+            <h3 className="flex items-center gap-3 font-[family:var(--font-heading)] text-2xl font-extrabold">
+              <span aria-hidden className="h-3.5 w-3.5 rounded-[4px]" style={{ background: dots[i % dots.length] }} />
+              {group.title}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{group.description}</p>
           </div>
-        </div>
-      </div>
+          <ul className="flex flex-wrap content-center gap-2.5">
+            {group.skills.map((skill) => (
+              <li key={skill} className="rounded-xl bg-secondary px-4 py-2 text-sm font-semibold">
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
     </div>
   )
 }
 
-function SkillTabs() {
+// Pick a service on the left, read what you get on the right.
+function ServicePicker({ requested, onRequest }: { requested: string | null; onRequest: (service: Service) => void }) {
   const [active, setActive] = useState(0)
-  const group = skillGroups[active]
+  const service = services[active]
+  const Icon = service.icon
+  const added = requested === service.title
 
   return (
-    <div className="mt-12 grid gap-8 lg:grid-cols-[18rem_1fr]">
+    <div className="mt-12 grid gap-6 lg:grid-cols-[22rem_1fr]">
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">
-        {skillGroups.map((item, i) => (
+        {services.map((item, i) => (
           <button
             key={item.title}
             type="button"
             aria-pressed={i === active}
             onClick={() => setActive(i)}
-            className={`shrink-0 rounded-full px-5 py-3 text-left text-sm font-semibold transition lg:rounded-2xl lg:py-4 lg:text-base ${i === active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+            className={`flex shrink-0 items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left font-bold transition ${i === active ? 'bg-foreground text-background' : 'bg-secondary hover:bg-[#ffe2a8]'}`}
           >
             {item.title}
+            <ArrowRight size={18} className={`hidden shrink-0 lg:block ${i === active ? '' : 'opacity-0'}`} />
           </button>
         ))}
       </div>
-      <div aria-live="polite" className="surface-card min-h-[22rem] p-7 sm:p-12">
-        <p className="text-muted-foreground">
-          {group.description} <span className="text-accent">{group.level}.</span>
-        </p>
-        <ul key={group.title} className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-3">
-          {group.skills.map((skill, i) => (
-            <li
-              key={skill}
-              className="rise font-[family:var(--font-heading)] text-2xl font-semibold tracking-[-0.03em] sm:text-4xl"
-              style={{ animationDelay: `${i * 0.04}s` }}
-            >
-              {skill}
-              <span className="text-accent">.</span>
+      <div aria-live="polite" className="pop flex flex-col bg-card p-7 sm:p-10">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+          <Icon size={26} />
+        </span>
+        <h3 className="mt-6 font-[family:var(--font-heading)] text-3xl font-extrabold leading-tight sm:text-4xl">{service.title}</h3>
+        <p className="mt-4 max-w-xl text-lg leading-8 text-muted-foreground">{service.description}</p>
+        <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+          {service.deliverables.map((d) => (
+            <li key={d} className="flex items-start gap-3 rounded-2xl bg-secondary p-4 text-sm font-semibold">
+              <Check size={18} className="shrink-0 text-accent" />
+              {d}
             </li>
           ))}
         </ul>
+        <button type="button" onClick={() => onRequest(service)} aria-label={`Start ${service.title} — opens the contact form`} className={`${btnPrimary} mt-8 self-start`}>
+          {added ? 'Added' : (service.price ?? 'Start this project')}
+          {added ? <Check size={16} /> : <ArrowRight size={16} />}
+        </button>
       </div>
     </div>
   )
 }
 
 function Journey() {
-  const [active, setActive] = useState(0)
-  const item = experiences[active]
-
   return (
-    <div className="mt-12">
-      <div className="grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3">
-        {experiences.map((entry, i) => (
-          <button
-            key={entry.version}
-            type="button"
-            aria-pressed={i === active}
-            onClick={() => setActive(i)}
-            className={`p-6 text-left transition ${i === active ? 'bg-secondary' : 'bg-background hover:bg-card'}`}
-          >
-            <span className={`block h-1 w-10 rounded-full ${i === active ? 'bg-accent' : 'bg-border'}`} />
-            <span className="mt-4 block text-sm text-muted-foreground">{entry.duration}</span>
-            <span className="mt-1 block font-[family:var(--font-heading)] text-lg font-bold">{entry.role}</span>
-            <span className="block text-sm text-muted-foreground">{entry.company}</span>
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite" className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.3fr]">
-        <p className="font-[family:var(--font-serif)] text-3xl italic leading-snug sm:text-4xl">{item.summary}</p>
-        <ul className="divide-y divide-border">
-          {item.bullets.map((bullet) => (
-            <li key={bullet} className="flex gap-4 py-4 leading-7 text-muted-foreground">
-              <Check size={18} className="mt-1 shrink-0 text-accent" />
-              {bullet}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <ol className="mt-12 grid items-start gap-6 lg:grid-cols-3">
+      {experiences.map((item, i) => (
+        <li key={item.version} className={`pop p-6 sm:p-7 ${tone(i + 2)}`}>
+          <p className="text-sm font-bold">{item.duration}</p>
+          <h3 className="mt-4 font-[family:var(--font-heading)] text-2xl font-extrabold leading-tight">{item.role}</h3>
+          <p className="font-bold opacity-80">{item.company}</p>
+          <p className="mt-4 leading-7">{item.summary}</p>
+          <details className="group mt-5 border-t-2 border-current pt-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-bold">
+              What I did
+              <Plus size={20} className="transition group-open:rotate-45" />
+            </summary>
+            <ul className="mt-3 space-y-3 text-sm leading-6">
+              {item.bullets.map((bullet) => (
+                <li key={bullet} className="flex gap-2">
+                  <Check size={16} className="mt-1 shrink-0" />
+                  {bullet}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))}
+    </ol>
   )
 }
-
 
 export default function PortfolioHome({
   repos = [],
@@ -1393,8 +1356,8 @@ export default function PortfolioHome({
   }
 
   const inputClass = (hasError?: string) =>
-    `w-full rounded-xl border bg-background px-4 text-[0.95rem] text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:bg-card focus:ring-4 ${
-      hasError ? 'border-destructive focus:ring-destructive/10' : 'border-border focus:border-accent focus:ring-accent/10'
+    `w-full rounded-2xl border-2 bg-secondary/60 px-4 text-[0.95rem] text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:bg-card focus:ring-4 ${
+      hasError ? 'border-destructive focus:ring-destructive/10' : 'border-transparent focus:border-accent focus:ring-accent/15'
     }`
 
   const jumpTo = (id: string) => {
@@ -1518,7 +1481,8 @@ export default function PortfolioHome({
       ),
   ]
   const playUrl = projects.find((p) => p.slug === 'pocket-score')?.links.find((l) => l.label === 'Google Play')?.href
-  const tile = 'surface-card p-7'
+  const heroShots = ['split-ease/mockup-1', 'pocket-score/mockup-1', 'dyshez/mockup-1', 'pocket-score/mockup-3', 'split-ease/mockup-3']
+  const heroPose = ['hidden sm:block -rotate-6 mt-16', '-rotate-3 mt-6', 'rotate-0', 'rotate-3 mt-6', 'hidden sm:block rotate-6 mt-16']
 
   return (
     <div className="relative overflow-x-clip">
@@ -1528,232 +1492,190 @@ export default function PortfolioHome({
 
       <AnimatePresence>{spotlightOpen ? <Spotlight items={spotlightItems} onClose={closeSpotlight} /> : null}</AnimatePresence>
 
-      <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-background via-background/85 to-transparent">
-        <motion.div aria-hidden style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 top-0 h-0.5 origin-left bg-accent" />
-        <div className="shell flex h-20 items-center justify-between gap-4">
-          <a href="#home" className="flex items-center gap-3">
-            <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-[family:var(--font-serif)] text-xl italic text-accent-foreground">
-              R
-            </span>
-            <span className="whitespace-nowrap font-[family:var(--font-heading)] text-lg font-bold tracking-[-0.02em]">Raj Javiya</span>
+      <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-foreground bg-background">
+        <motion.div aria-hidden style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 -bottom-2 h-1.5 origin-left bg-accent" />
+        <div className="shell flex h-[4.5rem] items-center justify-between gap-3">
+          <a href="#home" className="pop-sm -rotate-2 whitespace-nowrap rounded-full bg-[#ffc93c] px-4 py-1.5 font-[family:var(--font-heading)] text-lg font-extrabold transition hover:rotate-0">
+            Raj Javiya
           </a>
 
-          <nav aria-label="Sections" className="hidden items-center gap-8 lg:flex">
+          <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
-              <a key={link.id} href={`#${link.id}`} className="text-sm font-medium text-muted-foreground transition hover:text-foreground">
+              <a key={link.id} href={`#${link.id}`} className="rounded-full px-4 py-2 text-sm font-bold transition hover:bg-foreground hover:text-background">
                 {link.label}
               </a>
             ))}
           </nav>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setSpotlightOpen(true)} aria-label="Search the site" title={`Search (${modKey}K)`} className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full border border-border transition hover:bg-secondary">
-              <Search size={16} />
+            <button type="button" onClick={() => setSpotlightOpen(true)} aria-label="Search the site" title={`Search (${modKey}K)`} className="hidden h-11 w-11 items-center justify-center rounded-full border-2 border-foreground transition hover:bg-secondary sm:flex">
+              <Search size={17} />
             </button>
-            <a href={resumeUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('resume_open', { location: 'header' })} className={`${btnSecondary} hidden h-10 py-0 sm:inline-flex`}>
+            <a href={resumeUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('resume_open', { location: 'header' })} className="pop-sm inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
               <Download size={15} />
               Resume
             </a>
-            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background lg:hidden">
-              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Menu" className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground text-background lg:hidden">
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
         {menuOpen ? (
-          <nav aria-label="Menu" className="h-[calc(100dvh-5rem)] bg-background px-6 pt-6 lg:hidden">
-            {[...navLinks, { id: 'services', label: 'Services' }].map((link) => (
-              <a key={link.id} href={`#${link.id}`} onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-border py-5 font-[family:var(--font-heading)] text-3xl font-bold">
+          <nav aria-label="Menu" className="h-[calc(100dvh-4.5rem)] overflow-y-auto border-t-2 border-foreground bg-background lg:hidden">
+            {[...navLinks, { id: 'services', label: 'Services' }].map((link, i) => (
+              <a key={link.id} href={`#${link.id}`} onClick={() => setMenuOpen(false)} className={`flex items-center justify-between border-b-2 border-foreground px-6 py-5 font-[family:var(--font-heading)] text-3xl font-extrabold ${tone(i)}`}>
                 {link.label}
-                <ArrowUpRight size={22} />
+                <ArrowUpRight size={24} />
               </a>
             ))}
-            <a href={resumeUrl} target="_blank" rel="noreferrer" className={`${btnPrimary} mt-8 w-full`}>
-              <Download size={16} />
-              Resume
-            </a>
           </nav>
         ) : null}
       </header>
 
       <main id="main-content">
-        <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden">
-          <ScreenWall />
-          <div className="shell relative pb-16 pt-28">
+        <section id="home" className="overflow-hidden border-b-2 border-foreground pt-28 sm:pt-36">
+          <div className="shell text-center">
             {playUrl ? (
-              <a href={playUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('app_download_click', { location: 'hero', app: 'pocket-score' })} className="rise inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1.5 pl-1.5 pr-4 text-sm backdrop-blur">
-                <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-accent-foreground">New</span>
+              <a href={playUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('app_download_click', { location: 'hero', app: 'pocket-score' })} className="rise pop-sm inline-flex items-center gap-2 rounded-full bg-[#86e3b4] px-4 py-1.5 text-sm font-bold">
                 Pocket Score is on Google Play
-                <ArrowUpRight size={14} />
+                <ArrowUpRight size={15} />
               </a>
             ) : null}
-            <h1 className="rise mt-8 max-w-4xl font-[family:var(--font-heading)] text-[clamp(3rem,8.5vw,7rem)] font-bold leading-[0.98] tracking-[-0.055em]" style={{ animationDelay: '0.1s' }}>
-              Apps people
-              <br />
-              <span className="font-[family:var(--font-serif)] font-normal italic tracking-[-0.02em] text-accent">come back to.</span>
+            <h1 className="rise mx-auto mt-8 max-w-5xl font-[family:var(--font-heading)] text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em]" style={{ animationDelay: '0.1s' }}>
+              I build <span className="highlight bg-[#ff9fce]">apps</span> that feel <span className="highlight bg-[#ffc93c]">fun</span> to use.
             </h1>
-            <p className="rise mt-7 max-w-md text-lg leading-8 text-muted-foreground" style={{ animationDelay: '0.2s' }}>
+            <p className="rise mx-auto mt-7 max-w-lg text-lg font-medium leading-8 text-muted-foreground" style={{ animationDelay: '0.2s' }}>
               Senior mobile developer. Flutter and native Android, plus the web platforms behind them.
             </p>
-            <div className="rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: '0.3s' }}>
-              <a href="#projects" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-4 text-sm font-bold text-accent-foreground transition hover:bg-accent-2">
+            <div className="rise mt-8 flex flex-wrap justify-center gap-4" style={{ animationDelay: '0.3s' }}>
+              <a href="#projects" className="pop-sm inline-flex items-center gap-2 rounded-full bg-accent px-7 py-4 font-bold text-accent-foreground">
                 See the work
-                <ArrowRight size={16} />
+                <ArrowRight size={18} />
               </a>
-              <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('book_call_click', { location: 'hero' })} className={`${btnSecondary} px-7 py-4`}>
-                <CalendarDays size={16} />
+              <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('book_call_click', { location: 'hero' })} className="pop-sm inline-flex items-center gap-2 rounded-full bg-card px-7 py-4 font-bold">
+                <CalendarDays size={18} />
                 Book a free call
               </a>
             </div>
           </div>
+          <div aria-hidden className="rise mx-auto mt-14 flex h-[19rem] max-w-6xl items-start justify-center gap-3 px-3 sm:h-[24rem] sm:gap-5" style={{ animationDelay: '0.4s' }}>
+            {heroShots.map((src, i) => (
+              <img key={src} src={`/projects/${src}.webp`} alt="" className={`pop w-[31%] sm:w-[19%] ${heroPose[i]}`} />
+            ))}
+          </div>
         </section>
+
+        <div className="border-b-2 border-foreground bg-foreground py-4 text-background">
+          <div className="marquee">
+            <div className="marquee-track flex">
+              {[0, 1].map((copy) => (
+                <ul key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex shrink-0">
+                  {marqueeItems.map((item) => (
+                    <li key={item} className="flex items-center gap-6 whitespace-nowrap pr-6 font-[family:var(--font-heading)] text-xl font-bold">
+                      {item}
+                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ffc93c]" />
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        </div>
 
         <section id="projects" className="section-shell">
           <div className="shell">
-            <Heading eyebrow="Selected work">
-              Shipped, live and <em>used.</em>
-            </Heading>
-            <Showcase onOpen={setOpenApp} />
+            <Heading eyebrow="Selected work">Things I’ve shipped.</Heading>
+            <ProjectStack onOpen={setOpenApp} />
             <AnimatePresence>{openProject ? <AppSheet key={openProject.slug} project={openProject} onClose={closeApp} /> : null}</AnimatePresence>
           </div>
         </section>
 
-        <section id="about" className="section-shell">
+        <section id="about" className="section-shell tone-sun border-y-2 border-foreground">
           <div className="shell">
-            <Heading eyebrow="About">
-              The person behind <em>the builds.</em>
-            </Heading>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className={`${tile} flex flex-col justify-between gap-10 sm:col-span-2 lg:row-span-2`}>
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <span className="h-2 w-2 rounded-full bg-online" />
-                  Available for freelance
-                </span>
-                <p className="font-[family:var(--font-serif)] text-3xl italic leading-snug sm:text-[2.6rem]">
-                  I care about apps that feel smooth to use and code that stays easy to change.
-                </p>
-                <p className="text-sm text-muted-foreground">Raj Javiya · Senior Mobile Developer at Esparkbiz</p>
-              </div>
-              {heroStats.map((stat) => (
-                <div key={stat.label} className={tile}>
-                  <p className="font-[family:var(--font-heading)] text-5xl font-bold tracking-[-0.04em] text-accent">
+            <Heading eyebrow="About">Hi, I’m Raj.</Heading>
+            <p className="mt-6 max-w-3xl font-[family:var(--font-heading)] text-2xl font-bold leading-snug sm:text-3xl">
+              I care about apps that feel smooth to use and code that stays easy to change.
+            </p>
+            <dl className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
+              {heroStats.map((stat, i) => (
+                <div key={stat.label} className={`pop flex flex-col-reverse p-6 ${i % 2 ? 'bg-card' : 'tone-blue'}`}>
+                  <dt className="mt-2 text-sm font-bold">{stat.label}</dt>
+                  <dd className="font-[family:var(--font-heading)] text-5xl font-extrabold tracking-[-0.04em]">
                     <CountUp value={stat.value} />
-                  </p>
-                  <p className="mt-3 text-sm text-muted-foreground">{stat.label}</p>
+                  </dd>
                 </div>
               ))}
+            </dl>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {aboutFeatures.map((item) => {
                 const Icon = item.icon
                 return (
-                  <div key={item.title} className={tile}>
-                    <Icon size={24} className="text-accent" />
-                    <h3 className="mt-6 font-[family:var(--font-heading)] text-lg font-bold">{item.title}</h3>
+                  <div key={item.title} className="pop bg-card p-6">
+                    <Icon size={28} />
+                    <h3 className="mt-5 font-[family:var(--font-heading)] text-lg font-extrabold">{item.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
                   </div>
                 )
               })}
-              <div className={`${tile} sm:col-span-2`}>
-                <p className="text-sm text-muted-foreground">My local time · India</p>
-                <p className="mt-2 font-[family:var(--font-heading)] text-5xl font-bold tracking-[-0.04em]">
-                  <LocalTime />
-                </p>
-              </div>
-              <div className={`${tile} flex flex-col justify-center overflow-hidden sm:col-span-2`}>
-                <div className="marquee">
-                  <div className="marquee-track flex">
-                    {[0, 1].map((copy) => (
-                      <ul key={copy} aria-hidden={copy === 1 ? true : undefined} className="flex shrink-0 gap-3 pr-3">
-                        {marqueeItems.map((item) => (
-                          <li key={item} className="whitespace-nowrap rounded-full border border-border px-4 py-2 text-sm font-medium">
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    ))}
-                  </div>
-                </div>
-              </div>
             </div>
+            <p className="mt-8 font-bold">
+              Based in India, where it’s <LocalTime /> right now.
+            </p>
           </div>
         </section>
 
         <section id="skills" className="section-shell">
           <div className="shell">
-            <Heading eyebrow="Skills">
-              What I <em>work with.</em>
-            </Heading>
-            <SkillTabs />
+            <Heading eyebrow="Skills">My toolbox.</Heading>
+            <SkillGrid />
           </div>
         </section>
 
-        <section id="experience" className="section-shell">
+        <section id="experience" className="section-shell border-t-2 border-foreground">
           <div className="shell">
-            <Heading eyebrow="Journey">
-              Four years of <em>shipping.</em>
-            </Heading>
+            <Heading eyebrow="Journey">Where I’ve worked.</Heading>
             <Journey />
           </div>
         </section>
 
-        <section id="services" className="section-shell">
-          <div className="shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <Heading eyebrow="Services">
-              How I can <em>help you.</em>
-            </Heading>
-            <div className="border-t border-border">
-              {services.map((service, i) => {
-                const requested = requestedService === service.title
-                return (
-                  <details key={service.title} name="services" open={i === 0} className="group border-b border-border">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 font-[family:var(--font-heading)] text-xl font-bold tracking-[-0.02em] sm:text-2xl">
-                      {service.title}
-                      <Plus size={22} className="shrink-0 text-accent transition group-open:rotate-45" />
-                    </summary>
-                    <div className="pb-7">
-                      <p className="max-w-xl leading-7 text-muted-foreground">{service.description}</p>
-                      <p className="mt-3 text-sm font-medium">{service.deliverables.join(' · ')}</p>
-                      <button type="button" onClick={() => requestService(service)} aria-label={`Start ${service.title} — opens the contact form`} className={`${btnSecondary} mt-5`}>
-                        {requested ? 'Added' : (service.price ?? 'Start this')}
-                        {requested ? <Check size={15} /> : <ArrowRight size={15} />}
-                      </button>
-                    </div>
-                  </details>
-                )
-              })}
-            </div>
+        <section id="services" className="section-shell border-t-2 border-foreground">
+          <div className="shell">
+            <Heading eyebrow="Services">Need something built?</Heading>
+            <ServicePicker requested={requestedService} onRequest={requestService} />
           </div>
         </section>
 
         <section id="open-source" className="section-shell">
           <div className="shell">
-            <Heading eyebrow="Open source and badges">
-              Built <em>in public.</em>
-            </Heading>
-            <p className="mt-4 text-muted-foreground">
+            <Heading eyebrow="Open source and badges">Built in public.</Heading>
+            <p className="mt-5 font-semibold text-muted-foreground">
               {githubStats.repoCount > 0 ? `${githubStats.repoCount}+ repositories · ` : ''}8K+ commits
               {activity[0] ? ` · latest: ${activity[0].action.toLowerCase()} ${activity[0].repo}` : ''}
             </p>
-            <ul className="mt-10 border-t border-border">
+            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {repos.map((repo) => {
                 const body = (
                   <>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-[family:var(--font-heading)] text-lg font-bold">{repo.name}</span>
-                      <span className="block truncate text-sm text-muted-foreground">{repo.description}</span>
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="truncate font-[family:var(--font-heading)] text-lg font-extrabold">{repo.name}</span>
+                      {repo.private ? null : <ArrowUpRight size={18} className="shrink-0" />}
                     </span>
-                    <span className="hidden text-sm text-muted-foreground sm:block">{repo.language === 'Unknown' ? '' : repo.language}</span>
-                    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                      <Star size={14} />
-                      {repo.stars}
+                    <span className="mt-2 line-clamp-2 text-sm text-muted-foreground">{repo.description}</span>
+                    <span className="mt-auto flex items-center gap-3 pt-4 text-xs font-bold">
+                      <span className="inline-flex items-center gap-1">
+                        <Star size={13} />
+                        {repo.stars}
+                      </span>
+                      {repo.language === 'Unknown' ? null : repo.language}
                     </span>
-                    <ArrowUpRight size={18} className={repo.private ? 'invisible' : 'text-accent'} />
                   </>
                 )
                 return (
-                  <li key={repo.name} className="border-b border-border">
+                  <li key={repo.name}>
                     {repo.private ? (
-                      <div className="flex items-center gap-5 py-4">{body}</div>
+                      <div className="pop flex h-full flex-col bg-card p-5">{body}</div>
                     ) : (
-                      <a href={repo.url} target="_blank" rel="noreferrer" className="flex items-center gap-5 py-4 transition-[padding] hover:px-3">
+                      <a href={repo.url} target="_blank" rel="noreferrer" className="pop pop-hover flex h-full flex-col bg-card p-5">
                         {body}
                       </a>
                     )}
@@ -1761,17 +1683,17 @@ export default function PortfolioHome({
                 )
               })}
             </ul>
-            <div className="mt-10 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
               {achievements.map((item) => (
-                <article key={item.title} className="surface-card flex gap-5 p-6">
+                <article key={item.title} className="pop tone-mint flex gap-5 p-6">
                   <NextImage src={item.image} alt={item.imageAlt} width={80} height={80} className="h-20 w-20 shrink-0 object-contain" />
                   <div>
-                    <p className="text-xs text-accent">{item.source}</p>
-                    <h3 className="mt-1 font-[family:var(--font-heading)] text-lg font-bold leading-snug">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                    <p className="text-xs font-bold">{item.source}</p>
+                    <h3 className="mt-1 font-[family:var(--font-heading)] text-lg font-extrabold leading-snug">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6">{item.description}</p>
                     <div className="mt-3 flex flex-wrap gap-4">
                       {item.links.map((link) => (
-                        <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
+                        <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4">
                           {link.label}
                           <ArrowUpRight size={14} />
                         </a>
@@ -1784,31 +1706,52 @@ export default function PortfolioHome({
           </div>
         </section>
 
-        <section id="contact" className="section-shell relative">
-          <div aria-hidden className="absolute bottom-0 left-1/2 h-96 w-[50rem] max-w-full -translate-x-1/2 rounded-full bg-accent opacity-10 blur-[120px]" />
-          <div className="shell relative max-w-3xl">
-            <Heading eyebrow="Contact" center>
-              Tell me what you’re <em>building.</em>
-            </Heading>
-            <p className="mt-4 text-center text-muted-foreground">I usually reply within a day.</p>
+        <section id="contact" className="section-shell border-t-2 border-foreground">
+          <div className="shell">
+            <Heading eyebrow="Contact">Let’s make something.</Heading>
+            <div className="pop mt-12 grid overflow-hidden bg-card lg:grid-cols-[0.8fr_1.2fr]">
+              <div className="flex flex-col gap-3 border-b-2 border-foreground bg-[#ffe9b8] p-6 sm:p-9 lg:border-b-0 lg:border-r-2">
+                <p className="mb-3 text-lg font-semibold leading-8">Tell me about your app or idea. I usually reply within a day.</p>
+                <button type="button" onClick={handleCopyEmail} className={contactRow}>
+                  {copiedEmail ? <Check size={20} /> : <Mail size={20} />}
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold">{copiedEmail ? 'Copied!' : 'Copy my email'}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{emailAddress}</span>
+                  </span>
+                </button>
+                <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('book_call_click', { location: 'contact' })} className={contactRow}>
+                  <CalendarDays size={20} />
+                  <span>
+                    <span className="block text-sm font-bold">Book a free call</span>
+                    <span className="block text-sm text-muted-foreground">30 minutes</span>
+                  </span>
+                </a>
+                <a href={vcardUrl} onClick={() => trackEvent('vcard_download', { location: 'contact' })} className={contactRow}>
+                  <UserPlus size={20} />
+                  <span>
+                    <span className="block text-sm font-bold">Save my contact</span>
+                    <span className="block text-sm text-muted-foreground">Adds me to your phone</span>
+                  </span>
+                </a>
+              </div>
 
-            <form onSubmit={handleSubmit} noValidate className="surface-card relative mt-10 p-6 sm:p-9">
+            <form onSubmit={handleSubmit} noValidate className="relative p-6 sm:p-9">
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="grid content-start gap-2 text-sm font-semibold">
+                <label className="grid content-start gap-2 text-sm font-bold">
                   Your name
                   <input type="text" name="name" autoComplete="name" value={formData.name} onChange={handleInputChange} placeholder="Jane Smith" aria-invalid={!!formErrors.name} className={`h-12 ${inputClass(formErrors.name)}`} />
-                  {formErrors.name ? <span className="text-xs font-medium text-destructive">{formErrors.name}</span> : null}
+                  {formErrors.name ? <span className="text-xs text-destructive">{formErrors.name}</span> : null}
                 </label>
-                <label className="grid content-start gap-2 text-sm font-semibold">
+                <label className="grid content-start gap-2 text-sm font-bold">
                   Email
                   <input type="email" name="email" autoComplete="email" value={formData.email} onChange={handleInputChange} placeholder="you@company.com" aria-invalid={!!formErrors.email} className={`h-12 ${inputClass(formErrors.email)}`} />
-                  {formErrors.email ? <span className="text-xs font-medium text-destructive">{formErrors.email}</span> : null}
+                  {formErrors.email ? <span className="text-xs text-destructive">{formErrors.email}</span> : null}
                 </label>
               </div>
-              <label className="mt-4 grid gap-2 text-sm font-semibold">
+              <label className="mt-4 grid gap-2 text-sm font-bold">
                 Message
                 <textarea ref={messageRef} name="message" value={formData.message} onChange={handleInputChange} rows={6} placeholder="Tell me about your app idea or project…" aria-invalid={!!formErrors.message} className={`resize-y py-3 ${inputClass(formErrors.message)}`} />
-                {formErrors.message ? <span className="text-xs font-medium text-destructive">{formErrors.message}</span> : null}
+                {formErrors.message ? <span className="text-xs text-destructive">{formErrors.message}</span> : null}
               </label>
 
               {/* Honeypot */}
@@ -1824,51 +1767,66 @@ export default function PortfolioHome({
               ) : null}
 
               {submitted ? (
-                <p role="status" className="mt-5 flex items-center gap-3 rounded-xl bg-online/10 px-4 py-3.5 font-semibold">
-                  <Check size={18} className="text-online" />
+                <p role="status" className="mt-5 flex items-center gap-3 rounded-xl border-2 border-foreground bg-[#86e3b4] px-4 py-3.5 font-bold">
+                  <Check size={18} />
                   Message sent! Thanks, I&apos;ll reply soon.
                 </p>
               ) : (
-                <button type="submit" disabled={submitting} className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-sm font-bold text-accent-foreground transition hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-70">
-                  <Send size={16} />
+                <button type="submit" disabled={submitting} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-4 font-bold text-accent-foreground transition hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-70">
+                  <Send size={17} />
                   {submitting ? 'Sending…' : 'Send message'}
                 </button>
               )}
             </form>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={handleCopyEmail} className={btnSecondary}>
-                {copiedEmail ? <Check size={15} /> : <Copy size={15} />}
-                {copiedEmail ? 'Copied!' : 'Copy email'}
-              </button>
-              <a href={bookingUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('book_call_click', { location: 'contact' })} className={btnSecondary}>
-                <CalendarDays size={15} />
-                Book a call
-              </a>
-              <a href={vcardUrl} onClick={() => trackEvent('vcard_download', { location: 'contact' })} className={btnSecondary}>
-                <UserPlus size={15} />
-                Save contact
-              </a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border py-10">
-        <div className="shell flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Raj Javiya · Android & Flutter</p>
-          <div className="flex items-center gap-2">
-            {socialLinks.map((item) => {
-              const Icon = item.icon
-              const external = !item.href.startsWith('mailto:')
-              return (
-                <a key={item.label} href={item.href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} aria-label={item.label} className="flex h-10 w-10 items-center justify-center rounded-full border border-border transition hover:bg-secondary">
-                  <Icon size={16} />
-                </a>
-              )
-            })}
-            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })} aria-label="Back to top" className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
-              <ArrowUp size={16} />
+      <footer className="border-t-2 border-foreground bg-foreground text-background">
+        <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <p className="font-[family:var(--font-heading)] text-3xl font-extrabold">Raj Javiya</p>
+            <p className="mt-3 max-w-xs text-sm leading-6 text-background/70">Senior mobile developer building Flutter and native Android apps.</p>
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-background/10 px-4 py-2 text-sm font-semibold">
+              <span className="h-2 w-2 rounded-full bg-[#86e3b4]" />
+              Available for freelance
+            </p>
+          </div>
+          <nav aria-label="Footer">
+            <p className="text-sm font-bold text-[#ffc93c]">Explore</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {[...navLinks, { id: 'services', label: 'Services' }].map((link) => (
+                <li key={link.id}>
+                  <a href={`#${link.id}`} className="text-background/70 transition hover:text-background">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <p className="text-sm font-bold text-[#ffc93c]">Connect</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {socialLinks.map((item) => {
+                const Icon = item.icon
+                const external = !item.href.startsWith('mailto:')
+                return (
+                  <li key={item.label}>
+                    <a href={item.href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} className="inline-flex items-center gap-2.5 text-background/70 transition hover:text-background">
+                      <Icon size={15} />
+                      {item.label}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-background/15">
+          <div className="shell flex items-center justify-between gap-4 py-5">
+            <p className="text-sm text-background/60">© {new Date().getFullYear()} Raj Javiya</p>
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })} className="inline-flex items-center gap-2 text-sm font-semibold transition hover:text-[#ffc93c]">
+              Back to top
+              <ArrowUp size={15} />
             </button>
           </div>
         </div>
@@ -1876,4 +1834,3 @@ export default function PortfolioHome({
     </div>
   )
 }
-
