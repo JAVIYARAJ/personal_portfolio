@@ -24,37 +24,36 @@ Without this, the contact form returns a 500 (by design, not a crash).
 
 This is a **Next.js 16 / React 19** single-page portfolio. The entire visible site is rendered by one large client component:
 
-**`components/portfolio/portfolio-home.tsx`** — contains all page data (projects, skills, experiences, navigation links) as module-level constants, all section-level components (`Reveal`, `SectionHeader`, `StatCard`, `ProjectCard`, `SkillCard`, `ExperienceCard`), and all interaction state (mobile menu, contact form). This is intentionally a single file; do not split it unless asked.
+**`components/portfolio/portfolio-home.tsx`** — page data as module-level constants, the components (`Heading`, `ProjectStack` stacking cards, `SkillGrid`, `Journey`, `Spotlight`, `AppListing`, `AppSheet`, `GalleryModal`) and all interaction state. This is intentionally a single file; do not split it unless asked.
+
+**`lib/projects.ts`** — the `projects` list (shared by the home page and the case-study pages).
+
+**`lib/case-studies.ts`** + **`app/projects/[slug]/page.tsx`** — long-form case study per project, keyed by slug and statically generated at `/projects/<slug>`. A project gets a page (and a "Read the case study" button on its listing, plus a sitemap entry) only when it has an entry in `caseStudies`.
 
 **`app/api/contact/route.ts`** — Next.js Route Handler. Validates the incoming form payload, silently drops honeypot submissions (`website` field non-empty), then sends an email via Resend to javiyaraj4@gmail.com.
 
-**`components/portfolio/contact.tsx`** — an older standalone contact section component. It is not imported anywhere currently; `portfolio-home.tsx` contains the live contact section inline.
+**`lib/site.ts`** — the public site URL (`siteUrl`). Metadata, sitemap, robots and the OG image all read it; change it here when moving to a custom domain.
 
-The remaining files under `components/portfolio/` (`hero.tsx`, `about.tsx`, `navigation.tsx`, etc.) are similarly superseded legacy components. They are not used by the current page.
+**`app/opengraph-image.tsx`** — the link-preview image. `next/og` only accepts ttf/otf/woff fonts, so Inter is vendored in `assets/fonts/`. Some `icon.png` files under `public/projects/` are really JPEGs; the OG image detects the type from the file bytes.
 
 ## Design System
 
-Tailwind CSS v4 (no `tailwind.config.js`; config lives in `app/globals.css` via `@theme inline`). The palette is a warm cream/earth tone — no dark mode despite `.dark {}` being defined (both classes share identical values).
-
-Key utility classes defined in `app/globals.css`:
-
-| Class | Purpose |
-|---|---|
-| `.shell` | Centered max-width wrapper (1200px) with responsive padding |
-| `.section-shell` | Vertical section padding |
-| `.surface-card` | Frosted-glass card with subtle shadow |
-| `.surface-card-strong` | Stronger variant with more opacity and shadow |
-| `.section-kicker` | Small eyebrow label pill |
-| `.section-title` | Large serif heading with tight tracking |
-| `.eyebrow-dot` | Accent dot used inside `.section-kicker` |
-| `.soft-grid` | Faint grid background pattern |
-
-The heading font is a system serif stack (`--font-heading`). Reference it as `font-[family:var(--font-heading)]`.
+Tailwind CSS v4 (no `tailwind.config.js`; config lives in `app/globals.css` via `@theme inline`). Light only: cream background, ink outlines, cobalt `accent`. Sections and cards use the flat `.tone-*` colour blocks, `.pop`/`.pop-sm` (2px border + hard shadow) in `app/globals.css`. One font, Bricolage Grotesque (`--font-heading`), loaded with `next/font` in `app/layout.tsx`; native sans for body.
 
 ## Animations
 
-Framer Motion `<motion.div>` with `useReducedMotion()` — all animations are gated so they become instant for users who prefer reduced motion. The pattern in `portfolio-home.tsx` is the `<Reveal>` wrapper component which handles `whileInView` fade-up on scroll. Follow this pattern for any new animated elements.
+Framer Motion `<motion.div>` with `useReducedMotion()` — all animations are gated (never branch rendered markup on `useReducedMotion()`; it is unknown during SSR and causes hydration errors — use CSS `motion-reduce:` instead) so they become instant for users who prefer reduced motion. The pattern in `portfolio-home.tsx` is the `<Reveal>` wrapper component which handles `whileInView` fade-up on scroll. Follow this pattern for any new animated elements.
 
 ## Path Alias
 
 `@/*` maps to the repo root (see `tsconfig.json`). Use `@/components/...`, `@/lib/...`, etc.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

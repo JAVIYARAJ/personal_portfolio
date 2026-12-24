@@ -1,33 +1,40 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
+import { Bricolage_Grotesque } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
+import { siteUrl } from '@/lib/site'
+
+const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap' })
 
 export const viewport: Viewport = {
-  themeColor: '#08090c',
-  colorScheme: 'dark',
+  themeColor: '#fff6e9',
+  colorScheme: 'light',
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://javiyaraj.dev'),
-  title: 'Javiya Raj — Senior Flutter Developer | Cross-Platform Mobile Apps',
+  metadataBase: new URL(siteUrl),
+  title: 'Javiya Raj — Freelance Flutter & Android Developer in India',
   description:
-    'Senior Flutter developer with 4+ years experience shipping 15+ production apps. Expert in Flutter, Dart, Kotlin, Clean Architecture & BLoC. Available for freelance.',
+    'Freelance Flutter and Android developer in India. 4+ years and 15+ production apps with Flutter, Kotlin and Jetpack Compose, plus React and Next.js web.',
   keywords: [
+    'Mobile developer',
+    'Android developer',
     'Flutter developer',
-    'Flutter freelancer',
-    'cross-platform mobile developer',
-    'Dart developer',
     'Kotlin developer',
+    'Jetpack Compose',
     'Clean Architecture',
+    'MVVM',
+    'Dart developer',
+    'cross-platform mobile developer',
     'Supabase',
     'BLoC',
     'mobile app development',
     'Javiya Raj',
   ],
   alternates: {
-    canonical: 'https://javiyaraj.dev',
+    canonical: siteUrl,
   },
   robots: {
     index: true,
@@ -41,10 +48,10 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Javiya Raj — Senior Flutter Developer',
+    title: 'Javiya Raj — Freelance Flutter & Android Developer in India',
     description:
-      '4+ years · 15+ production apps · Flutter, Dart, Kotlin, Clean Architecture. Available for freelance.',
-    url: 'https://javiyaraj.dev',
+      '4+ years · 15+ production apps · Flutter & Native Android apps, plus web platforms with React and Next.js. Available for freelance.',
+    url: siteUrl,
     siteName: 'Javiya Raj Portfolio',
     locale: 'en_US',
     type: 'website',
@@ -53,15 +60,15 @@ export const metadata: Metadata = {
         url: '/opengraph-image',
         width: 1200,
         height: 630,
-        alt: 'Javiya Raj — Senior Flutter Developer',
+        alt: 'Javiya Raj — Senior Mobile Developer (Android & Flutter)',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Javiya Raj — Senior Flutter Developer',
+    title: 'Javiya Raj — Freelance Flutter & Android Developer in India',
     description:
-      '4+ years · 15+ production apps · Flutter, Dart, Kotlin. Available for freelance.',
+      '4+ years · 15+ production apps · Flutter, Native Android & web. Available for freelance.',
     creator: '@Rjcoding',
     images: ['/opengraph-image'],
   },
@@ -84,33 +91,61 @@ export const metadata: Metadata = {
   },
 }
 
+// Tells search engines who this site is about.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: siteUrl,
+      name: 'Javiya Raj',
+      publisher: { '@id': `${siteUrl}/#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}/#person`,
+      name: 'Javiya Raj',
+      alternateName: 'Raj Javiya',
+      url: siteUrl,
+      jobTitle: 'Senior Mobile Developer',
+      description:
+        'Senior Mobile Developer with 4+ years of experience architecting and shipping 15+ production-grade Native Android and Flutter apps.',
+      address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+      email: 'javiyaraj4@gmail.com',
+      sameAs: ['https://github.com/JAVIYARAJ', 'https://linkedin.com/in/javiyaraj/', 'https://x.com/Rjcoding'],
+      knowsAbout: [
+        'Flutter',
+        'Dart',
+        'Kotlin',
+        'Jetpack Compose',
+        'Android SDK',
+        'Clean Architecture',
+        'MVVM',
+        'BLoC',
+        'Retrofit',
+        'Room',
+        'Supabase',
+        'React',
+        'Next.js',
+      ],
+    },
+  ],
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable}`}>
       <body className="overflow-x-hidden bg-background text-foreground antialiased">
         {children}
-        <Script id="json-ld" type="application/ld+json" strategy="beforeInteractive">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            name: 'Javiya Raj',
-            url: 'https://javiyaraj.dev',
-            jobTitle: 'Senior Flutter Developer',
-            description:
-              'Senior Flutter developer with 4+ years of experience shipping 15+ production-grade cross-platform mobile apps.',
-            sameAs: [
-              'https://github.com/JAVIYARAJ',
-              'https://linkedin.com/in/javiyaraj/',
-              'https://x.com/Rjcoding',
-            ],
-            knowsAbout: ['Flutter', 'Dart', 'Kotlin', 'Clean Architecture', 'Supabase', 'BLoC', 'Android SDK'],
-            email: 'javiyaraj4@gmail.com',
-          })}
-        </Script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
         <Analytics />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-ZC46FF98CN"

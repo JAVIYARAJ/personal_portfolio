@@ -1,12 +1,20 @@
 import type { MetadataRoute } from 'next'
+import { caseStudies } from '@/lib/case-studies'
+import { siteUrl } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: 'https://javiyaraj.dev',
+      url: siteUrl,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 1,
     },
+    ...Object.keys(caseStudies).map((slug) => ({
+      url: `${siteUrl}/projects/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
   ]
 }
