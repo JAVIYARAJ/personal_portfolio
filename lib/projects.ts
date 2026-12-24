@@ -11,6 +11,7 @@ import {
   Smartphone,
   Sparkles,
   Workflow,
+  Youtube,
 } from 'lucide-react'
 
 export type ProjectLink = {
@@ -56,9 +57,9 @@ export const projects: Project[] = [
     platform: 'Flutter',
     description:
       'A cricket scoring and community app for local and amateur teams, live on Google Play. Ball-by-ball scoring with a live scoreboard, groups with guest players and invite links, career stats, leaderboards, a social feed and push notifications.',
-    tags: ['Flutter', 'Dart', 'Supabase (Postgres)', 'Realtime', 'Edge Functions', 'Firebase FCM', 'Codemagic'],
+    tags: ['Flutter', 'Dart', 'Supabase (Postgres)', 'Realtime', 'Edge Functions', 'Firebase FCM', 'Codemagic','Brevo','Sentry','Shorebird'],
     stats: [
-      { label: 'DB tables', value: '24' },
+      { label: 'Database tables', value: '55' },
       { label: 'Scoring', value: 'Live' },
     ],
     impact:
@@ -68,7 +69,10 @@ export const projects: Project[] = [
     appIcon: '/projects/pocket-score/icon.png',
     mockups: shots('pocket-score', 8),
     inProgress: true,
-    links: [{ label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.pocketscore.app', icon: Play }],
+    links: [
+      { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.pocketscore.app', icon: Play },
+      { label: 'YouTube', href: 'https://www.youtube.com/@pocketscoreapp', icon: Youtube },
+    ],
   },
   {
     slug: 'dyshez',
@@ -130,7 +134,7 @@ export const projects: Project[] = [
       { label: 'Sales', value: '+30%' },
     ],
     impact: 'Cut processing time by 25% through optimized networking and async work, and lifted FCM engagement by 15%.',
-    accent: '#8b6d5c',
+    accent: '#175ea8',
     icon: Database,
     appIcon: '/projects/goals/icon.svg',
     appIconWide: true,
@@ -151,7 +155,7 @@ export const projects: Project[] = [
       { label: 'Sales', value: '+25%' },
     ],
     impact: 'Raised team efficiency by 40% and overall sales by 25% with a mobile-first, component-driven workflow.',
-    accent: '#6d8262',
+    accent: '#ff6a00',
     icon: Activity,
     appIcon: '/projects/smackdab/icon.svg',
     appIconWide: true,
@@ -248,7 +252,7 @@ export const projects: Project[] = [
       { label: 'Replaces', value: '6 tools' },
     ],
     impact: 'Combined 6+ tools into one app, with a client-side encrypted secrets vault and a real-time backend.',
-    accent: '#5b7fa6',
+    accent: '#8b5cf6',
     icon: Workflow,
     links: [{ label: 'Live site', href: 'https://orbit-sand-alpha.vercel.app/', icon: ExternalLink }],
   },

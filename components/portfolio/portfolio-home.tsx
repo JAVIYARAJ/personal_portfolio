@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
+import { ScrollStrip } from '@/components/portfolio/scroll-strip'
 import type { GitHubActivity, GitHubStats, Repo } from '@/lib/github'
 import { hasCaseStudy } from '@/lib/case-studies'
 import { projects, type Project } from '@/lib/projects'
@@ -883,9 +884,9 @@ function AppListing({ project }: { project: Project }) {
           <div className="border-y border-border bg-secondary py-5">
             <p className="px-5 pb-3 text-sm font-semibold text-foreground sm:px-8">
               {project.mockupCaptions ? 'Workflow' : 'Screenshots'}
-              <span className="ml-2 font-normal text-muted-foreground">· swipe or tap to enlarge</span>
+              <span className="ml-2 font-normal text-muted-foreground">· swipe or use the arrows, tap to enlarge</span>
             </p>
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 sm:scroll-px-8 sm:px-8">
+            <ScrollStrip className="snap-x snap-mandatory gap-3 scroll-px-5 px-5 sm:scroll-px-8 sm:px-8">
               {project.mockups.map((src, i) => (
                 <button
                   key={src}
@@ -914,7 +915,7 @@ function AppListing({ project }: { project: Project }) {
                   ) : null}
                 </button>
               ))}
-            </div>
+            </ScrollStrip>
           </div>
         ) : null}
 
@@ -1104,7 +1105,7 @@ function ProjectStack({ onOpen }: { onOpen: (slug: string) => void }) {
                     <img
                       key={src}
                       src={src}
-                      alt=""
+                      alt={`${project.name} app screenshot ${n + 1}`}
                       loading="lazy"
                       className={`rounded-[1.6rem] border-2 border-foreground ${project.landscapeMockups ? 'w-full self-center' : `w-[46%] max-w-[15rem] ${n === 0 ? '-rotate-3' : 'mt-10 rotate-3'}`}`}
                     />
@@ -1542,10 +1543,10 @@ export default function PortfolioHome({
               </a>
             ) : null}
             <h1 className="rise mx-auto mt-8 max-w-5xl font-[family:var(--font-heading)] text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em]" style={{ animationDelay: '0.1s' }}>
-              I build <span className="highlight bg-[#ff9fce]">apps</span> that feel <span className="highlight bg-[#ffc93c]">fun</span> to use.
+              I turn <span className="highlight bg-[#ff9fce]">ideas</span> into apps that <span className="highlight bg-[#ffc93c]">ship</span>.
             </h1>
             <p className="rise mx-auto mt-7 max-w-lg text-lg font-medium leading-8 text-muted-foreground" style={{ animationDelay: '0.2s' }}>
-              Senior mobile developer. Flutter and native Android, plus the web platforms behind them.
+              Senior mobile developer in India. Flutter and native Android, plus the web platforms behind them.
             </p>
             <div className="rise mt-8 flex flex-wrap justify-center gap-4" style={{ animationDelay: '0.3s' }}>
               <a href="#projects" className="pop-sm inline-flex items-center gap-2 rounded-full bg-accent px-7 py-4 font-bold text-accent-foreground">

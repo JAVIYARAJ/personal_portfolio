@@ -15,9 +15,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Javiya Raj — Senior Mobile Developer | Flutter, Native Android & Web',
+  title: 'Javiya Raj — Freelance Flutter & Android Developer in India',
   description:
-    'Senior Mobile Developer with 4+ years experience shipping 15+ production apps with Flutter and Native Android (Kotlin, Jetpack Compose), plus web platforms with React and Next.js. Available for freelance.',
+    'Freelance Flutter and Android developer in India. 4+ years and 15+ production apps with Flutter, Kotlin and Jetpack Compose, plus React and Next.js web.',
   keywords: [
     'Mobile developer',
     'Android developer',
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Javiya Raj — Senior Mobile Developer (Flutter, Android & Web)',
+    title: 'Javiya Raj — Freelance Flutter & Android Developer in India',
     description:
       '4+ years · 15+ production apps · Flutter & Native Android apps, plus web platforms with React and Next.js. Available for freelance.',
     url: siteUrl,
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Javiya Raj — Senior Mobile Developer (Flutter, Android & Web)',
+    title: 'Javiya Raj — Freelance Flutter & Android Developer in India',
     description:
       '4+ years · 15+ production apps · Flutter, Native Android & web. Available for freelance.',
     creator: '@Rjcoding',
@@ -91,6 +91,48 @@ export const metadata: Metadata = {
   },
 }
 
+// Tells search engines who this site is about.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: siteUrl,
+      name: 'Javiya Raj',
+      publisher: { '@id': `${siteUrl}/#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}/#person`,
+      name: 'Javiya Raj',
+      alternateName: 'Raj Javiya',
+      url: siteUrl,
+      jobTitle: 'Senior Mobile Developer',
+      description:
+        'Senior Mobile Developer with 4+ years of experience architecting and shipping 15+ production-grade Native Android and Flutter apps.',
+      address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+      email: 'javiyaraj4@gmail.com',
+      sameAs: ['https://github.com/JAVIYARAJ', 'https://linkedin.com/in/javiyaraj/', 'https://x.com/Rjcoding'],
+      knowsAbout: [
+        'Flutter',
+        'Dart',
+        'Kotlin',
+        'Jetpack Compose',
+        'Android SDK',
+        'Clean Architecture',
+        'MVVM',
+        'BLoC',
+        'Retrofit',
+        'Room',
+        'Supabase',
+        'React',
+        'Next.js',
+      ],
+    },
+  ],
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -100,36 +142,10 @@ export default function RootLayout({
     <html lang="en" className={`${display.variable}`}>
       <body className="overflow-x-hidden bg-background text-foreground antialiased">
         {children}
-        <Script id="json-ld" type="application/ld+json" strategy="beforeInteractive">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            name: 'Javiya Raj',
-            url: siteUrl,
-            jobTitle: 'Senior Mobile Developer',
-            description:
-              'Senior Mobile Developer with 4+ years of experience architecting and shipping 15+ production-grade Native Android and Flutter apps.',
-            sameAs: [
-              'https://github.com/JAVIYARAJ',
-              'https://linkedin.com/in/javiyaraj/',
-              'https://x.com/Rjcoding',
-            ],
-            knowsAbout: [
-              'Kotlin',
-              'Jetpack Compose',
-              'Android SDK',
-              'Flutter',
-              'Dart',
-              'Clean Architecture',
-              'MVVM',
-              'BLoC',
-              'Retrofit',
-              'Room',
-              'Supabase',
-            ],
-            email: 'javiyaraj4@gmail.com',
-          })}
-        </Script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
         <Analytics />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-ZC46FF98CN"

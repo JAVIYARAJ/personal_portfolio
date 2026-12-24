@@ -3,8 +3,10 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react'
+import { ScrollStrip } from '@/components/portfolio/scroll-strip'
 import { getCaseStudy } from '@/lib/case-studies'
 import { getProject, projects, type Project } from '@/lib/projects'
+import { siteUrl } from '@/lib/site'
 
 // Only the known projects exist; any other slug is a 404.
 export const dynamicParams = false
@@ -18,13 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = getProject(slug)
   if (!project) return {}
 
-  const title = `${project.name} case study — Javiya Raj`
+  const title = `${project.name} case study: ${project.category.split(' · ')[0]} (${project.platform}) — Javiya Raj`
   return {
     title,
     description: project.description,
     alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: { title, description: project.description, url: `/projects/${project.slug}`, type: 'article' },
-    twitter: { title, description: project.description },
+    openGraph: { title, description: project.description, url: `/projects/${project.slug}`, type: 'article', images: ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title, description: project.description, images: ['/opengraph-image'] },
   }
 }
 
@@ -84,8 +86,34 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     ...project.stats,
   ]
 
+  const url = `${siteUrl}/projects/${project.slug}`
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CreativeWork',
+        name: `${project.name} case study`,
+        description: project.description,
+        url,
+        keywords: project.tags.join(', '),
+        author: { '@type': 'Person', '@id': `${siteUrl}/#person`, name: 'Javiya Raj', url: siteUrl },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+          { '@type': 'ListItem', position: 2, name: project.name, item: url },
+        ],
+      },
+    ],
+  }
+
   return (
     <main className="pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* Top bar */}
       <nav className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur-md">
         <div className="shell flex h-14 items-center justify-between gap-4">
@@ -211,7 +239,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
           {project.mockups ? (
             <Section id="screens" label="The product" title={project.mockupCaptions ? 'Workflow' : 'Screens'}>
-              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0">
+              <ScrollStrip className="-mx-4 snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0">
                 {project.mockups.map((src, i) => (
                   <a
                     key={src}
@@ -241,8 +269,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                     ) : null}
                   </a>
                 ))}
-              </div>
-              <p className="text-sm text-muted-foreground">Swipe to see more · tap a screen to open it full size</p>
+              </ScrollStrip>
+              <p className="text-sm text-muted-foreground">Swipe or use the arrows to see more · tap a screen to open it full size</p>
             </Section>
           ) : null}
 
