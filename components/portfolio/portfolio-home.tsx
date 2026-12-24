@@ -114,8 +114,6 @@ const marqueeItems = [
 const heroStats = [
   { value: '4+', label: 'Years building apps' },
   { value: '15+', label: 'Apps shipped' },
-  { value: '10K+', label: 'Active users' },
-  { value: '4.8★', label: 'App Store rating' },
 ]
 
 const aboutFeatures = [
@@ -1050,7 +1048,6 @@ function LocalTime() {
 // Card colour per app, taken from its icon where that differs from the project accent.
 const brandColors: Record<string, string> = {
   'pocket-score': '#0a8a5f',
-  dyshez: '#e50570',
   splitease: '#1fbcd8',
   'krushna-forge': '#454b8c',
 }
@@ -1482,7 +1479,7 @@ export default function PortfolioHome({
       ),
   ]
   const playUrl = projects.find((p) => p.slug === 'pocket-score')?.links.find((l) => l.label === 'Google Play')?.href
-  const heroShots = ['split-ease/mockup-1', 'pocket-score/mockup-1', 'dyshez/mockup-1', 'pocket-score/mockup-3', 'split-ease/mockup-3']
+  const heroShots = ['split-ease/mockup-1', 'pocket-score/mockup-1', 'pocket-score/mockup-2', 'pocket-score/mockup-3', 'split-ease/mockup-3']
   const heroPose = ['hidden sm:block -rotate-6 mt-16', '-rotate-3 mt-6', 'rotate-0', 'rotate-3 mt-6', 'hidden sm:block rotate-6 mt-16']
 
   return (
@@ -1597,7 +1594,7 @@ export default function PortfolioHome({
             <p className="mt-6 max-w-3xl font-[family:var(--font-heading)] text-2xl font-bold leading-snug sm:text-3xl">
               I care about apps that feel smooth to use and code that stays easy to change.
             </p>
-            <dl className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
+            <dl className="mt-10 grid max-w-2xl grid-cols-2 gap-5">
               {heroStats.map((stat, i) => (
                 <div key={stat.label} className={`pop flex flex-col-reverse p-6 ${i % 2 ? 'bg-card' : 'tone-blue'}`}>
                   <dt className="mt-2 text-sm font-bold">{stat.label}</dt>

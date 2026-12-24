@@ -10,19 +10,15 @@ export const contentType = 'image/png'
 const stats = [
   { value: '4+', label: 'Years' },
   { value: '15+', label: 'Apps shipped' },
-  { value: '10K+', label: 'Active users' },
 ]
 
 // Home-screen tiles: real icons where we have a PNG, tinted letter tiles otherwise.
 const tiles: { icon?: string; letter?: string; bg: string }[] = [
   { icon: 'projects/pocket-score/icon.png', bg: '#ffffff' },
-  { icon: 'projects/dyshez/icon.png', bg: '#ffffff' },
   { icon: 'projects/split-ease/icon.png', bg: '#ffffff' },
   { icon: 'projects/krushna-forge/icon.png', bg: '#ffffff' },
-  { letter: 'G', bg: '#8b6d5c' },
-  { letter: 'S', bg: '#ff6a00' },
   { letter: 'F', bg: '#02569B' },
-  { letter: 'O', bg: '#5b7fa6' },
+  { letter: 'O', bg: '#8b5cf6' },
 ]
 
 const gradientText = {
