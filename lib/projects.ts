@@ -34,6 +34,8 @@ export type Project = {
   appIcon?: string
   appIconWide?: boolean
   mockups?: string[]
+  /** Screens shown on the home card; defaults to the first mockups. */
+  cardMockups?: string[]
   // One caption per mockup, shown as numbered workflow steps.
   mockupCaptions?: string[]
   // Desktop/web screenshots (wide) rather than phone screens (tall).
@@ -90,6 +92,7 @@ export const projects: Project[] = [
     icon: Layers3,
     appIcon: '/projects/split-ease/icon.png',
     mockups: shots('split-ease', 17),
+    cardMockups: ['/projects/split-ease/mockup-9.webp', '/projects/split-ease/mockup-10.webp'],
     links: [],
   },
   {

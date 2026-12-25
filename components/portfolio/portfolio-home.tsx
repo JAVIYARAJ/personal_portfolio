@@ -1057,7 +1057,7 @@ function ProjectStack({ onOpen }: { onOpen: (slug: string) => void }) {
   return (
     <ol className="mt-12 space-y-6">
       {projects.map((project, i) => {
-        const shots = project.mockups?.slice(0, project.landscapeMockups ? 1 : 2)
+        const shots = project.cardMockups ?? project.mockups?.slice(0, project.landscapeMockups ? 1 : 2)
         return (
           <li key={project.slug} id={`app-${project.slug}`} className="scroll-mt-24 lg:sticky" style={{ top: `${6 + i * 0.9}rem` }}>
             <article
